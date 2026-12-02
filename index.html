@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFDF5">
+<meta name="description" content="The Becoming Journal — 2027. A year of becoming more of myself.">
+<title>The Becoming Journal — 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236B0B0C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23FFF8CA' font-style='italic'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* =====================================================================
+   DESIGN SYSTEM — The Becoming Journal
+   ===================================================================== */
+:root{
+  --choc:#2D120D; --cream:#FFF8CA; --blue:#CDE3E8; --burg:#6B0B0C;
+
+  --paper:#FFFDF5;        /* page background (off-white) */
+  --ivory:#FFFAE6;        /* sidebar / soft surfaces (cream, lightened) */
+  --card:#FFFFFB;
+  --cream-soft:#FFFBDF;
+  --blue-soft:#E7F1F3;
+
+  --ink:var(--choc);
+  --muted:rgba(45,18,13,.66);
+  --faint:rgba(45,18,13,.45);
+  --line:rgba(45,18,13,.09);
+  --line-strong:rgba(45,18,13,.18);
+  --burg-tint:rgba(107,11,12,.07);
+  --burg-hover:#560809;
+
+  --serif:'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --sans:'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-sm:10px; --r:18px; --r-lg:28px; --pill:999px;
+  --shadow:0 1px 2px rgba(45,18,13,.04), 0 10px 30px -14px rgba(45,18,13,.14);
+  --shadow-lg:0 24px 60px -20px rgba(45,18,13,.28);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --sidebar:272px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;font-weight:400}
+img{max-width:100%;display:block}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--burg)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;line-height:1.12;margin:0;letter-spacing:-.005em}
+p{margin:0}
+::selection{background:var(--blue)}
+:focus-visible{outline:2px solid var(--burg);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--burg);color:var(--cream);padding:10px 16px;border-radius:var(--pill);z-index:200;text-decoration:none}
+.skip:focus{top:12px}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font-family:var(--sans);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.serif-italic{font-family:var(--serif);font-style:italic}
+.muted{color:var(--muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:var(--pill);padding:11px 22px;font-weight:500;font-size:14.5px;cursor:pointer;transition:background .2s var(--ease),transform .2s var(--ease),border-color .2s,box-shadow .2s;text-decoration:none;white-space:nowrap;min-height:44px}
+.btn .icon{width:18px;height:18px}
+.btn-primary{background:var(--burg);color:var(--cream)}
+.btn-primary:hover{background:var(--burg-hover);transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(107,11,12,.6)}
+.btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--burg);color:var(--burg)}
+.btn-soft{background:var(--burg-tint);color:var(--burg)}
+.btn-soft:hover{background:rgba(107,11,12,.12)}
+.btn-text{background:none;border:none;color:var(--burg);padding:6px 4px;min-height:auto;font-weight:500}
+.btn-text:hover{text-decoration:underline;text-underline-offset:3px}
+.btn-danger{background:transparent;border-color:rgba(107,11,12,.35);color:var(--burg)}
+.btn-danger:hover{background:var(--burg);color:var(--cream)}
+.btn[disabled],.btn[aria-busy="true"]{opacity:.6;pointer-events:none}
+.btn-block{width:100%}
+.icon-btn{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--ink);transition:background .2s}
+.icon-btn:hover{background:var(--burg-tint);color:var(--burg)}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.field label,.label{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:.01em}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.input,.textarea,.select{width:100%;background:var(--card);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;transition:border-color .2s,box-shadow .2s;min-height:46px}
+.textarea{resize:vertical;min-height:110px;line-height:1.6}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--burg);box-shadow:0 0 0 4px var(--burg-tint)}
+.input-lg{font-family:var(--serif);font-size:26px;padding:12px 16px;border-radius:14px}
+.input-line{border:none;border-bottom:1px solid var(--line-strong);border-radius:0;background:transparent;padding:10px 2px;min-height:auto}
+.input-line:focus{box-shadow:none;border-color:var(--burg)}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:52px}
+.pw-wrap .icon-btn{position:absolute;right:3px;top:2px}
+.form-error{background:var(--burg-tint);color:var(--burg);border-radius:12px;padding:11px 14px;font-size:14px;margin-bottom:16px}
+.form-note{background:var(--blue-soft);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+
+/* Checkbox */
+.check{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check .box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line-strong);display:grid;place-items:center;flex:none;transition:all .2s var(--ease);background:var(--card)}
+.check .box svg{width:14px;height:14px;stroke:var(--cream);stroke-width:2.4;fill:none;opacity:0;transform:scale(.6);transition:all .2s var(--ease)}
+.check input:checked + .box{background:var(--burg);border-color:var(--burg)}
+.check input:checked + .box svg{opacity:1;transform:scale(1)}
+.check input:focus-visible + .box{outline:2px solid var(--burg);outline-offset:2px}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1px solid var(--line-strong);background:var(--card);border-radius:var(--pill);padding:8px 15px;font-size:14px;cursor:pointer;transition:all .2s var(--ease);display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--burg)}
+.chip[aria-pressed="true"]{background:var(--burg);color:var(--cream);border-color:var(--burg)}
+.chip-add{display:flex;gap:8px;margin-top:12px}
+.chip-add .input{min-height:42px;padding:9px 14px;border-radius:var(--pill)}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow);position:relative;min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.card-title{font-size:24px}
+.card-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.card.cream{background:var(--cream-soft);border-color:rgba(45,18,13,.06)}
+.card.blue{background:var(--blue);border-color:transparent;box-shadow:none}
+.card.choc{background:var(--choc);color:var(--cream);border-color:transparent}
+.card.choc .eyebrow,.card.choc .muted{color:rgba(255,248,202,.7)}
+.empty{border:1px dashed var(--line-strong);border-radius:var(--r);padding:22px;text-align:left;background:rgba(255,248,202,.25)}
+.empty h4{font-size:19px;margin-bottom:4px}
+.empty p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.bar{height:6px;background:rgba(45,18,13,.07);border-radius:var(--pill);overflow:hidden}
+.bar > span{display:block;height:100%;background:var(--burg);border-radius:inherit;transition:width .6s var(--ease)}
+.tag{display:inline-flex;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:var(--pill);background:var(--burg-tint);color:var(--burg);font-weight:500}
+.tag.blue{background:var(--blue);color:var(--choc)}
+.tag.cream{background:var(--cream);color:var(--choc)}
+
+/* Toasts */
+#toast-root{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:min(92vw,440px)}
+.toast{background:var(--choc);color:var(--cream);padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:var(--shadow-lg);animation:rise .35s var(--ease);pointer-events:auto;display:flex;gap:10px;align-items:center}
+.toast.error{background:var(--burg)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Modal */
+.modal-wrap{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:18px}
+.modal-scrim{position:absolute;inset:0;background:rgba(45,18,13,.38);backdrop-filter:blur(3px);animation:fade .25s}
+.modal{position:relative;background:var(--paper);border-radius:var(--r-lg);width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;box-shadow:var(--shadow-lg);animation:rise .3s var(--ease)}
+.modal.wide{width:min(760px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 6px 28px}
+.modal-head h2{font-size:28px}
+.modal-body{padding:10px 28px 28px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* Loading */
+.loading{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+.loading .mark{font-family:var(--serif);font-size:30px;font-style:italic}
+.loading .dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.loading .dots span{width:6px;height:6px;border-radius:50%;background:var(--burg);opacity:.25;animation:pulse 1.2s infinite}
+.loading .dots span:nth-child(2){animation-delay:.15s}.loading .dots span:nth-child(3){animation-delay:.3s}
+@keyframes pulse{50%{opacity:1}}
+.skeleton{background:linear-gradient(90deg,rgba(45,18,13,.05),rgba(45,18,13,.09),rgba(45,18,13,.05));background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:var(--r-lg);min-height:160px}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* =====================================================================
+   AUTH + SETUP
+   ===================================================================== */
+.auth{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.auth-art{background:var(--choc);color:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:56px 60px}
+.auth-art .eyebrow{color:rgba(255,248,202,.7)}
+.auth-title{font-size:clamp(48px,6vw,88px);line-height:.95;font-weight:400;margin:22px 0 26px}
+.auth-title em{font-style:italic;color:var(--blue)}
+.auth-theme{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,248,202,.82)}
+.auth-tag{font-family:var(--serif);font-style:italic;font-size:24px;margin-top:14px;color:var(--cream);max-width:24ch}
+.auth-year{font-family:var(--serif);font-size:clamp(120px,17vw,260px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(255,248,202,.28);letter-spacing:-.02em;user-select:none;align-self:flex-end}
+.auth-rule{width:56px;height:1px;background:rgba(255,248,202,.4);margin:26px 0}
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:48px 28px}
+.auth-form-wrap{width:min(420px,100%)}
+.auth-form-wrap h2{font-size:40px;margin:10px 0 8px}
+.auth-form-wrap > p.muted{margin-bottom:28px}
+.auth-switch{margin-top:22px;font-size:14px;color:var(--muted);text-align:center}
+.auth-links{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 22px;font-size:14px}
+.divider{display:flex;align-items:center;gap:14px;color:var(--faint);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:24px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line-strong)}
+.setup-steps{counter-reset:s;list-style:none;padding:0;margin:0 0 24px}
+.setup-steps li{counter-increment:s;position:relative;padding-left:38px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.setup-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--burg-tint);color:var(--burg);display:grid;place-items:center;font-size:12.5px;font-weight:600}
+
+/* =====================================================================
+   ONBOARDING
+   ===================================================================== */
+.onb{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:28px clamp(20px,5vw,64px)}
+.onb-top{display:flex;justify-content:space-between;align-items:center}
+.onb-brand{font-family:var(--serif);font-size:20px;font-style:italic}
+.onb-progress{display:flex;gap:6px}
+.onb-progress span{width:28px;height:3px;border-radius:3px;background:var(--line-strong);transition:background .3s}
+.onb-progress span.on{background:var(--burg)}
+.onb-stage{display:grid;place-items:center;padding:40px 0}
+.onb-card{width:min(640px,100%);animation:rise .45s var(--ease)}
+.onb-card h1{font-size:clamp(38px,5vw,58px);font-weight:400;margin:14px 0 14px}
+.onb-card h1 em{color:var(--burg)}
+.onb-card .lead{font-size:17px;color:var(--muted);max-width:52ch;margin-bottom:30px}
+.onb-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;width:min(640px,100%);margin:0 auto}
+.photo-drop{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.avatar-xl{width:128px;height:128px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;font-family:var(--serif);font-size:48px;font-style:italic;border:1px solid var(--line)}
+.avatar-xl img{width:100%;height:100%;object-fit:cover}
+.welcome-mark{font-family:var(--serif);font-size:clamp(70px,10vw,120px);line-height:.9;color:var(--burg);font-style:italic}
+
+/* =====================================================================
+   APP SHELL
+   ===================================================================== */
+.shell{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--ivory);border-right:1px solid var(--line);padding:26px 18px 20px;display:flex;flex-direction:column;gap:18px}
+.brand{padding:0 10px;text-decoration:none;color:var(--ink);display:block}
+.brand-name{font-family:var(--serif);font-size:23px;line-height:1.05}
+.brand-name em{color:var(--burg)}
+.brand-year{font-size:11px;letter-spacing:.3em;color:var(--muted);margin-top:6px}
+.me{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--cream);display:grid;place-items:center;overflow:hidden;font-family:var(--serif);font-style:italic;font-size:20px;flex:none;border:1px solid var(--line)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.me-name{font-weight:500;font-size:14.5px;line-height:1.2}
+.me-word{font-family:var(--serif);font-style:italic;color:var(--burg);font-size:16px}
+.nav-group{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);padding:6px 12px 6px;font-weight:500}
+.nav-link{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14.5px;transition:background .2s,color .2s}
+.nav-link .icon{width:19px;height:19px;color:var(--muted)}
+.nav-link:hover{background:rgba(45,18,13,.04)}
+.nav-link[aria-current="page"]{background:var(--burg);color:var(--cream)}
+.nav-link[aria-current="page"] .icon{color:var(--cream)}
+.nav-link .soon{margin-left:auto;font-size:10px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.nav-link[aria-current="page"] .soon{color:rgba(255,248,202,.7)}
+.sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:14px}
+.nav-link.as-btn{background:none;border:none;width:100%;cursor:pointer;text-align:left}
+
+.workspace{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:16px 44px;background:rgba(255,253,245,.86);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.menu-btn{display:none}
+.search{flex:1;max-width:420px;position:relative}
+.search .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
+.search input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--pill);padding:10px 16px 10px 42px;min-height:42px;font-size:14px}
+.search input:focus{outline:none;border-color:var(--burg);box-shadow:0 0 0 4px var(--burg-tint)}
+.save-status{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.save-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fa98a}
+.save-status[data-state="saving"]::before,.save-status[data-state="pending"]::before{background:#c9a24b;animation:pulse 1s infinite}
+.save-status[data-state="offline"]::before{background:#9aa7ab}
+.save-status[data-state="error"]::before{background:var(--burg)}
+.banner{padding:9px 44px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.demo{background:var(--blue);color:var(--choc)}
+.banner.offline{background:var(--choc);color:var(--cream)}
+.banner .btn-text{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+#main{padding:10px 44px 90px;outline:none;flex:1}
+.page{max-width:1180px;margin:0 auto;animation:fade .35s var(--ease)}
+.scrim{display:none}
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:26px 0 30px}
+.dash-head h1{font-size:clamp(40px,5vw,62px);font-weight:400;margin:10px 0 10px}
+.dash-head h1 em{color:var(--burg)}
+.dash-msg{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--muted);max-width:52ch}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.c-12{grid-column:span 12}.c-8{grid-column:span 8}.c-7{grid-column:span 7}.c-6{grid-column:span 6}.c-5{grid-column:span 5}.c-4{grid-column:span 4}
+.hero{padding:40px 42px;overflow:hidden}
+.hero .word{font-family:var(--serif);font-size:clamp(56px,8vw,104px);line-height:.95;font-style:italic;color:var(--burg);margin:14px 0 18px;word-break:break-word}
+.hero .sentence{font-family:var(--serif);font-size:22px;max-width:40ch;line-height:1.35}
+.hero .theme-line{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hero-orn{position:absolute;right:-40px;bottom:-60px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(107,11,12,.12);pointer-events:none}
+.hero-orn::after{content:"";position:absolute;inset:28px;border-radius:50%;border:1px solid rgba(107,11,12,.08)}
+.count .num{font-family:var(--serif);font-size:84px;line-height:.9;margin:16px 0 6px}
+.count .lbl{font-size:15px;color:var(--muted)}
+.count .bar{margin-top:26px}
+.count .bar-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px}
+.prio-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.prio-item{display:flex;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.prio-item:last-child{border-bottom:none}
+.prio-num{font-family:var(--serif);font-style:italic;font-size:24px;color:var(--burg);width:20px;text-align:center;flex:none}
+.prio-item .input-line{flex:1;font-size:16px;border-bottom:none}
+.prio-item.done .input-line{text-decoration:line-through;color:var(--faint)}
+.affirm .quote{font-family:var(--serif);font-size:clamp(24px,2.6vw,31px);line-height:1.28;margin:18px 0 22px}
+.affirm .quote::before{content:"“";display:block;font-size:64px;line-height:.5;color:var(--burg);margin-bottom:12px}
+.habit-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.habit-row:last-child{border-bottom:none}
+.week{display:flex;gap:5px}
+.week i{width:9px;height:9px;border-radius:50%;background:rgba(45,18,13,.1);display:block}
+.week i.on{background:var(--burg)}
+.week i.today{box-shadow:0 0 0 2px var(--paper),0 0 0 3px rgba(107,11,12,.35)}
+.streak{font-size:12.5px;color:var(--muted);min-width:56px;text-align:right}
+.goal-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.goal-row:last-child{border-bottom:none}
+.goal-row .top{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;align-items:baseline}
+.goal-row .t{font-weight:500}
+.goal-row .p{font-family:var(--serif);font-size:20px;color:var(--burg)}
+.fin-figs{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:6px}
+.fig .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fig .v{font-family:var(--serif);font-size:28px;line-height:1.1;margin-top:3px;word-break:break-word}
+.fig.net .v{color:var(--burg)}
+.fine{font-size:12px;color:var(--muted);margin-top:16px}
+.book{display:flex;gap:18px;align-items:flex-start}
+.cover{width:92px;aspect-ratio:2/3;border-radius:6px 10px 10px 6px;background:var(--burg);color:var(--cream);flex:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px;box-shadow:inset 6px 0 0 rgba(0,0,0,.15),var(--shadow);overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;margin:-12px -10px;width:calc(100% + 20px);height:calc(100% + 24px);max-width:none}
+.cover .ct{font-family:var(--serif);font-size:14px;line-height:1.1;font-style:italic}
+.cover .ca{font-size:9px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.book h4{font-size:22px}
+.trip{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.trip:last-child{border-bottom:none}
+.trip .stamp{width:50px;height:50px;border-radius:50%;border:1px dashed rgba(107,11,12,.45);display:grid;place-items:center;color:var(--burg);flex:none;font-family:var(--serif);font-style:italic;font-size:18px}
+.trip h4{font-size:20px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qa{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
+.qa:hover{transform:translateY(-2px);border-color:rgba(107,11,12,.3);box-shadow:var(--shadow)}
+.qa .icon{color:var(--burg);width:22px;height:22px}
+.qa span{font-size:14px;font-weight:500}
+.qa small{font-size:11px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 14px}
+.section-title h2{font-size:28px}
+
+/* Soon / generic pages */
+.page-head{padding:26px 0 26px}
+.page-head h1{font-size:clamp(40px,5vw,58px);font-weight:400;margin-top:10px}
+.page-head p{font-size:17px;color:var(--muted);margin-top:10px;max-width:60ch}
+.soon-card{display:grid;grid-template-columns:1.2fr 1fr;gap:0;padding:0;overflow:hidden}
+.soon-card .l{padding:40px}
+.soon-card .r{background:var(--blue);padding:40px;display:flex;flex-direction:column;justify-content:center}
+.soon-card ul{margin:16px 0 0;padding-left:18px;color:var(--muted)}
+.soon-card li{margin-bottom:6px}
+.settings-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.settings-grid .card h3{font-size:24px;margin-bottom:6px}
+.settings-grid .card > p.muted{font-size:14px;margin-bottom:20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.results{display:flex;flex-direction:column;gap:10px}
+.result{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:inherit}
+.result:hover{border-color:rgba(107,11,12,.3)}
+.result .t{font-weight:500}
+.result .s{font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+mark{background:var(--cream);color:inherit;padding:0 2px;border-radius:3px}
+.manage-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.manage-row .input{flex:1}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width:1120px){
+  .c-8,.c-7{grid-column:span 12}
+  .c-5,.c-4{grid-column:span 6}
+  .count{grid-column:span 12}
+}
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:60;transform:translateX(-102%);transition:transform .35s var(--ease);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(45,18,13,.35);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .menu-btn{display:inline-grid}
+  .topbar,.banner{padding-left:20px;padding-right:20px}
+  #main{padding:4px 20px 80px}
+  .auth{grid-template-columns:1fr}
+  .auth-art{padding:36px 28px 30px;min-height:auto}
+  .auth-year{display:none}
+  .auth-title{margin:14px 0 14px}
+  .soon-card{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .c-6,.c-5,.c-4{grid-column:span 12}
+  .settings-grid > *{grid-column:span 12 !important}
+  .card{padding:22px;border-radius:22px}
+  .hero{padding:30px 26px}
+  .save-status span{display:none}
+  .dash-head{padding:16px 0 22px}
+  .search{max-width:none}
+  .soon-card .l,.soon-card .r{padding:26px}
+  .onb-nav .btn{padding:11px 18px}
+  .habit-row{grid-template-columns:1fr auto;row-gap:4px}
+  .habit-row .check{grid-column:1 / -1}
+  .habit-row .week{padding-left:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="modal-root"></div>
+<div id="toast-root" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURATION
+   Paste your Supabase Project URL and PUBLISHABLE key below before
+   deploying. The publishable key (sb_publishable_…, or the legacy "anon"
+   key) is designed to be public: Row Level Security protects your data.
+   NEVER paste the service_role / secret key here.
+   ===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: 'https://jicrmkfsevrewjumozuu.supabase.co/',              // e.g. 'https://abcdefgh.supabase.co'
+  SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_NNkZZPD2WRcTpGxUTmOijg_ciezX3c_',  // e.g. 'sb_publishable_xxx' or the legacy anon key
+  STORAGE_BUCKET: 'journal-media',
+};
+const YEAR = 2027;
+const APP_VERSION = '1.0.0-phase1';
+
+/* =====================================================================
+   CONTENT
+   ===================================================================== */
+const FOCUS_DEFAULTS = ['Career & Ambition','Health & Wellness','Wealth & Abundance','Travel & Experiences','Relationships','Personal Growth','Lifestyle'];
+const WORD_IDEAS = ['Bloom','Rooted','Abundant','Steady','Radiant','Intentional','Expansive','Brave','Graceful','Whole'];
+const MESSAGES = [
+  'Small, faithful steps are still steps. Today counts.',
+  'You are allowed to grow slowly and beautifully.',
+  'Abundance begins with noticing what is already here.',
+  'Maturity is choosing what you want most over what you want now.',
+  'Let today be ordinary and well lived.',
+  'The life you are building is being built today, quietly.',
+  'Tend to your days the way you would tend a garden.',
+  'Consistency is a love letter to your future self.',
+  'Be gentle with the pace and serious about the direction.',
+  'What you practise in private becomes who you are in public.',
+  'Leave a little room in the day for something unplanned and good.',
+  'You do not have to earn rest. You only have to take it.',
+];
+const SEED_AFFIRMATIONS = [
+  {text:'I make room for good things by keeping my promises to myself.', category:'Self-worth'},
+  {text:'Money moves through my life with intention, and I direct it with care.', category:'Abundance'},
+  {text:'My calm is not fragile. I can return to it as many times as I need.', category:'Peace'},
+  {text:'I speak about my work with the same respect I give it.', category:'Career'},
+  {text:'I can be unfinished and still be worthy of my own patience.', category:'Self-worth'},
+  {text:'I do not need to shrink to be loved, or rush to be enough.', category:'Confidence'},
+  {text:'What I water grows, so I choose carefully what I water.', category:'Abundance'},
+  {text:'Rest is part of the work, not a reward for finishing it.', category:'Peace'},
+  {text:'I am becoming someone my younger self would feel safe with.', category:'Self-worth'},
+  {text:'I prepare well, so opportunity finds me ready.', category:'Career'},
+  {text:'I hold my standards gently and keep them anyway.', category:'Confidence'},
+  {text:'There is enough time for what truly matters to me.', category:'Peace'},
+];
+const CURRENCIES = ['INR','USD','EUR','GBP','AED','CAD','AUD','SGD','JPY','CHF','ZAR','NZD'];
+
+const SECTIONS = [
+  {id:'dashboard', label:'My 2027', icon:'home', group:'Today', phase:1},
+  {id:'journal', label:'Daily Journal', icon:'pen', group:'Today', phase:3,
+    blurb:'A page for every day of 2027, from morning intention to evening reflection.',
+    items:['Morning mood, intention and top three priorities','To-do list and time-blocked schedule','Three healthy habits with streaks','Water, sleep, movement and energy','Daily spending that syncs to your monthly finances','Evening reflection, free writing and photo memories']},
+  {id:'planner', label:'Monthly Planner', icon:'calendar', group:'Today', phase:3,
+    blurb:'All twelve months of 2027, each with its own calendar, intentions, finances and review.',
+    items:['Month-at-a-glance calendar with events and reminders','Monthly theme, goals, and what to try or let go','Financial planner with automatic totals (transfers never counted as income)','Habit heatmap and consistency percentages','Monthly review with mood and satisfaction']},
+  {id:'vision', label:'Vision Board', icon:'image', group:'Dream', phase:2,
+    blurb:'A visual home for the life you are calling in.',
+    items:['Upload images and add quotes or notes','Seven life categories, plus your own','Drag to rearrange, with layouts saved','Full-screen viewing']},
+  {id:'goals', label:'Yearly Goals', icon:'target', group:'Dream', phase:2,
+    blurb:'Goals with milestones, reasons and visual progress.',
+    items:['Category, description, target date and status','Measurable milestones that update progress automatically','"Why does this matter to me?"','Card and list views']},
+  {id:'bucket', label:'Bucket List', icon:'compass', group:'Dream', phase:2,
+    blurb:'Experiences to chase, and a collection of the ones you lived.',
+    items:['Unlimited experiences with images and target dates','Completion dates and reflections','Filter by completed, pending or category']},
+  {id:'affirmations', label:'Affirmations', icon:'sparkle', group:'Dream', phase:2,
+    blurb:'Your own library of words to return to.',
+    items:['Original seeded affirmations to start from','Add, edit, favourite and categorise your own','Full-screen reading mode']},
+  {id:'travel', label:'Travel Journey', icon:'plane', group:'Live', phase:4,
+    blurb:'A travel scrapbook for dream destinations and lived journeys.',
+    items:['Dream, planned and completed trips','Day-by-day itineraries, places, food and stays','Packing checklist and travel expenses','Photo gallery, reflections and favourite memories']},
+  {id:'books', label:'Book Journey', icon:'book', group:'Live', phase:4,
+    blurb:'A bookshelf for everything you read in 2027.',
+    items:['Annual reading goal and progress','Want to read, currently reading and completed','Ratings, reviews, quotes and takeaways','Monthly reading journal']},
+  {id:'gratitude', label:'Gratitude', icon:'heart', group:'Live', phase:4,
+    blurb:'Daily or weekly notes on what you are thankful for.', items:['Quick gratitude entries','Browse by week and month']},
+  {id:'growth', label:'Personal Growth', icon:'sprout', group:'Live', phase:4,
+    blurb:'Skills, lessons, achievements and milestones.', items:['Skills you are learning, with progress','Lessons and personal achievements']},
+  {id:'photos', label:'Life in Photos', icon:'camera', group:'Live', phase:4,
+    blurb:'A chronological scrapbook of the year.', items:['Every photo you upload, in date order','Captions and memories']},
+  {id:'quarterly', label:'Quarterly Reset', icon:'refresh', group:'Reflect', phase:5,
+    blurb:'Guided reflections in March, June, September and December.', items:['Progress, priorities, values and changes']},
+  {id:'wrapped', label:'2027 Wrapped', icon:'gift', group:'Reflect', phase:5,
+    blurb:'An annual review built only from what you actually saved.', items:['Goals, books, travel, habits, savings and memories','No invented numbers or reflections']},
+];
+
+/* =====================================================================
+   ICONS (thin-line, hand-drawn set)
+   ===================================================================== */
+const ICONS = {
+  home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M20.5 16l-5-5-9 9"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  sparkle:'<path d="M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5z"/><path d="M18.5 16v4M16.5 18h4"/>',
+  plane:'<path d="M21 3.5 3.5 10.5l7 2.5 2.5 7z"/><path d="M10.5 13 21 3.5"/>',
+  book:'<path d="M3.5 5h6a2.5 2.5 0 0 1 2.5 2.5V20a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5h-6A2.5 2.5 0 0 0 12 7.5V20a2 2 0 0 1 2-2h6.5z"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M12 14.5c0-3.5 2.5-6 7.5-6 0 4-3 6-7.5 6z"/>',
+  camera:'<path d="M4 8h3l1.5-2.5h7L17 8h3a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5v-10A.5.5 0 0 1 4 8z"/><circle cx="12" cy="13.2" r="3.5"/>',
+  refresh:'<path d="M20 11.5a8 8 0 1 0-2.4 5.8"/><path d="M20.5 4.5v7h-7"/>',
+  gift:'<rect x="3.5" y="8.5" width="17" height="12" rx="1.5"/><path d="M3.5 12.5h17M12 8.5v12"/><path d="M12 8.5C10.5 5 6.5 5 6.5 7.2S10 8.5 12 8.5zM12 8.5c1.5-3.5 5.5-3.5 5.5-1.3S14 8.5 12 8.5z"/>',
+  settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  logout:'<path d="M9.5 4H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15.5 8l4 4-4 4M19.5 12h-10"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+  feather:'<path d="M20 4c-8 0-13 5-13 13v3"/><path d="M7 17c5 0 9-3 10-8"/><path d="M4 20l3-3"/>',
+};
+const icon = (name, cls='') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||''}</svg>`;
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* =====================================================================
+   UTILITIES  (all dates are LOCAL calendar dates, never UTC-shifted)
+   ===================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const isoDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseDate = s => { const [y,m,d] = String(s).slice(0,10).split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+const startOfDay = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dayDiff = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / 86400000);
+const dayOfYear = (d = new Date()) => dayDiff(new Date(d.getFullYear(),0,1), d) + 1;
+const fmtLong = d => d.toLocaleDateString(undefined, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const fmtShort = s => s ? parseDate(s).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}) : '';
+const fmtMonth = d => d.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = crypto.getRandomValues(new Uint8Array(1))[0] % 16; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const initial = name => (String(name||'').trim()[0] || 'B').toUpperCase();
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+function money(n, currency) {
+  try { return new Intl.NumberFormat(undefined, {style:'currency', currency: currency || 'USD', maximumFractionDigits: 0}).format(n || 0); }
+  catch { return `${currency || ''} ${Math.round(n || 0).toLocaleString()}`; }
+}
+function guessCurrency() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (/Calcutta|Kolkata/.test(tz)) return 'INR';
+  if (/^Europe\/London/.test(tz)) return 'GBP';
+  if (/^Europe\//.test(tz)) return 'EUR';
+  if (/Dubai/.test(tz)) return 'AED';
+  if (/Singapore/.test(tz)) return 'SGD';
+  if (/^Australia\//.test(tz)) return 'AUD';
+  return 'USD';
+}
+function greeting() { const h = new Date().getHours(); return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+function isNetworkError(err) {
+  const m = String(err?.message || err || '');
+  return !navigator.onLine || err instanceof TypeError || /Failed to fetch|NetworkError|Load failed|network|fetch/i.test(m);
+}
+function friendlyError(err) {
+  const m = String(err?.message || err || 'Something went wrong');
+  if (/Invalid login credentials/i.test(m)) return 'That email and password don’t match an account.';
+  if (/Email not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the confirmation link.';
+  if (/User already registered/i.test(m)) return 'An account with this email already exists. Try signing in.';
+  if (/rate limit/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+  if (/relation .* does not exist|PGRST205|Could not find the table/i.test(m)) return 'Your database isn’t set up yet. Run supabase/schema.sql in the Supabase SQL Editor.';
+  if (/Bucket not found/i.test(m)) return 'The storage bucket is missing. Run supabase/schema.sql to create it.';
+  if (isNetworkError(err)) return 'You seem to be offline. Your changes are kept on this device.';
+  return m;
+}
+function download(filename, text, type='application/json') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = filename; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function compressImage(file, maxDim = 1800, quality = .86) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', quality));
+  } catch { return file; } // e.g. HEIC the browser cannot decode: upload the original
+}
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+
+/* =====================================================================
+   TOASTS, MODALS, CONFIRM
+   ===================================================================== */
+function toast(msg, kind='info', ms=3600) {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`; el.textContent = msg;
+  $('#toast-root').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, ms);
+}
+function openModal({title, html, wide=false, onMount}) {
+  const root = $('#modal-root');
+  const prev = document.activeElement;
+  const id = 'm' + Math.random().toString(36).slice(2, 8);
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="modal-scrim" data-close></div>
+    <div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="${id}">
+      <header class="modal-head"><h2 id="${id}">${esc(title)}</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">${icon('x')}</button></header>
+      <div class="modal-body">${html}</div></div>`;
+  root.appendChild(wrap);
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); };
+  const onKey = e => {
+    if (root.lastElementChild !== wrap) return;
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    if (e.key === 'Tab') {
+      const f = $$('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])', wrap).filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  wrap.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey, true);
+  setTimeout(() => ($('[autofocus]', wrap) || $('.modal-body input, .modal-body textarea, .modal-body button', wrap))?.focus(), 30);
+  onMount?.(wrap, close);
+  return {el: wrap, close};
+}
+function confirmDialog({title='Are you sure?', message='', confirmLabel='Delete', danger=true}) {
+  return new Promise(resolve => {
+    let done = false;
+    const m = openModal({title, html: `<p class="muted">${esc(message)}</p>
+      <div class="modal-actions"><button class="btn btn-ghost" data-act="no" type="button">Cancel</button>
+      <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-act="yes" type="button">${esc(confirmLabel)}</button></div>`,
+      onMount: (el, close) => {
+        el.addEventListener('click', e => {
+          const a = e.target.closest('[data-act]'); if (!a) return;
+          done = true; resolve(a.dataset.act === 'yes'); close();
+        });
+        new MutationObserver((_, obs) => { if (!el.isConnected) { obs.disconnect(); if (!done) resolve(false); } }).observe($('#modal-root'), {childList:true});
+      }});
+    setTimeout(() => $('[data-act="no"]', m.el)?.focus(), 40);
+  });
+}
+
+/* =====================================================================
+   BACKENDS
+   Both expose the same API so every screen works identically in
+   Supabase mode (real account) and Demo mode (this browser only).
+   ===================================================================== */
+// Parents before children, so imports respect foreign keys.
+const TABLES = ['profiles','habits','habit_logs','goals','goal_milestones','bucket_items','affirmations','vision_categories','vision_items',
+  'monthly_plans','monthly_budgets','calendar_events','daily_entries','transactions','trips','trip_items','books','reading_goals',
+  'gratitude_entries','growth_items','media','quarterly_reviews'];
+const NATURAL_KEYS = { profiles:'user_id', daily_entries:'user_id,entry_date', habit_logs:'user_id,habit_id,log_date',
+  monthly_plans:'user_id,year,month', monthly_budgets:'user_id,year,month', reading_goals:'user_id,year',
+  quarterly_reviews:'user_id,year,quarter', vision_categories:'user_id,name' };
+
+function makeSupabaseBackend(url, key) {
+  const sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const BUCKET = CONFIG.STORAGE_BUCKET;
+  const urlCache = new Map();
+  let uid = null;
+  const ok = ({data, error}) => { if (error) throw error; return data; };
+  const appUrl = () => location.origin + location.pathname;
+  const api = {
+    kind: 'supabase',
+    setUser(id) { uid = id; },
+    auth: {
+      async session() { return ok(await sb.auth.getSession()).session; },
+      onChange(cb) { sb.auth.onAuthStateChange((event, session) => cb(event, session)); },
+      async signIn(email, password) { return ok(await sb.auth.signInWithPassword({email, password})); },
+      async signUp(email, password) { return ok(await sb.auth.signUp({email, password, options: {emailRedirectTo: appUrl()}})); },
+      async reset(email) { ok(await sb.auth.resetPasswordForEmail(email, {redirectTo: appUrl()})); },
+      async updatePassword(password) { ok(await sb.auth.updateUser({password})); },
+      async signOut() { await sb.auth.signOut(); },
+    },
+    async list(table, q = {}) {
+      let query = sb.from(table).select('*').eq('user_id', uid);
+      for (const [k, v] of Object.entries(q.eq || {})) query = query.eq(k, v);
+      for (const [k, v] of Object.entries(q.neq || {})) query = query.neq(k, v);
+      for (const [k, v] of Object.entries(q.gte || {})) query = query.gte(k, v);
+      for (const [k, v] of Object.entries(q.lte || {})) query = query.lte(k, v);
+      for (const [k, v] of Object.entries(q.in || {})) query = query.in(k, v);
+      if (q.order) query = query.order(q.order, {ascending: !q.desc, nullsFirst: false});
+      if (q.limit) query = query.limit(q.limit);
+      return ok(await query) || [];
+    },
+    async one(table, eq = {}) { return (await api.list(table, {eq, limit: 1}))[0] || null; },
+    async upsert(table, row, onConflict = 'id') {
+      const payload = {...row, user_id: uid};
+      if (onConflict === 'id' && !payload.id) payload.id = uuid();
+      return ok(await sb.from(table).upsert(payload, {onConflict}).select().single());
+    },
+    async upsertMany(table, rows, onConflict = 'id') {
+      for (let i = 0; i < rows.length; i += 400) {
+        const chunk = rows.slice(i, i + 400).map(r => ({...r, user_id: uid}));
+        ok(await sb.from(table).upsert(chunk, {onConflict}));
+      }
+    },
+    async update(table, id, patch) { return ok(await sb.from(table).update(patch).eq('id', id).eq('user_id', uid).select().single()); },
+    async remove(table, id) { ok(await sb.from(table).delete().eq('id', id).eq('user_id', uid)); },
+    async upload(file, folder = 'misc') {
+      if (file.size > 10 * 1024 * 1024 * 3) throw new Error('That image is too large. Please choose one under 30 MB.');
+      const blob = await compressImage(file);
+      if (blob.size > 10 * 1024 * 1024) throw new Error('That image is over 10 MB even after resizing. Please choose a smaller one.');
+      const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const path = `${uid}/${folder}/${uuid()}.${ext}`;
+      ok(await sb.storage.from(BUCKET).upload(path, blob, {contentType: blob.type || file.type, upsert: false}));
+      return path;
+    },
+    async mediaUrl(path) {
+      if (!path) return null;
+      const c = urlCache.get(path);
+      if (c && c.exp > Date.now()) return c.url;
+      const {data, error} = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
+      if (error) return null;
+      urlCache.set(path, {url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000});
+      return data.signedUrl;
+    },
+    async removeMedia(path) { if (path) await sb.storage.from(BUCKET).remove([path]); },
+  };
+  return api;
+}
+
+function makeDemoBackend() {
+  const KEY = 'becoming-demo-v1';
+  const UID = 'demo-user';
+  let db;
+  try { db = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (!db || !db.tables) { db = seedDemo(UID); persist(); }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); }
+    catch { toast('Demo storage is full in this browser. Remove a photo or reset the demo.', 'error'); }
+  }
+  const T = t => (db.tables[t] = db.tables[t] || []);
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const matches = (r, q) =>
+    Object.entries(q.eq || {}).every(([k, v]) => r[k] === v) &&
+    Object.entries(q.neq || {}).every(([k, v]) => r[k] !== v) &&
+    Object.entries(q.gte || {}).every(([k, v]) => r[k] != null && r[k] >= v) &&
+    Object.entries(q.lte || {}).every(([k, v]) => r[k] != null && r[k] <= v) &&
+    Object.entries(q.in || {}).every(([k, v]) => v.includes(r[k]));
+  const api = {
+    kind: 'demo',
+    setUser() {},
+    auth: {
+      async session() { return {user: {id: UID, email: 'demo@becoming.journal'}}; },
+      onChange() {}, async signIn() {}, async signUp() {}, async reset() {}, async updatePassword() {},
+      async signOut() { localStorage.removeItem('becoming-mode'); location.hash = ''; location.reload(); },
+    },
+    async list(table, q = {}) {
+      let rows = T(table).filter(r => matches(r, q));
+      if (q.order) rows.sort((a, b) => {
+        const x = a[q.order], y = b[q.order];
+        if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+        return (x < y ? -1 : x > y ? 1 : 0) * (q.desc ? -1 : 1);
+      });
+      if (q.limit) rows = rows.slice(0, q.limit);
+      return clone(rows);
+    },
+    async one(table, eq = {}) { return (await api.list(table, {eq, limit: 1}))[0] || null; },
+    async upsert(table, row, onConflict = 'id') {
+      const cols = onConflict.split(',');
+      const full = {...row, user_id: UID};
+      const now = new Date().toISOString();
+      const rows = T(table);
+      const i = rows.findIndex(r => cols.every(c => full[c] !== undefined && r[c] === full[c]));
+      let out;
+      if (i > -1) { out = rows[i] = {...rows[i], ...full, id: rows[i].id, updated_at: now}; }
+      else { out = {id: uuid(), created_at: now, ...full, updated_at: now}; rows.push(out); }
+      persist(); return clone(out);
+    },
+    async upsertMany(table, rows, onConflict = 'id') { for (const r of rows) await api.upsert(table, r, onConflict); },
+    async update(table, id, patch) {
+      const r = T(table).find(x => x.id === id); if (!r) throw new Error('Not found');
+      Object.assign(r, patch, {updated_at: new Date().toISOString()}); persist(); return clone(r);
+    },
+    async remove(table, id) { db.tables[table] = T(table).filter(r => r.id !== id); persist(); },
+    async upload(file, folder = 'misc') {
+      const blob = await compressImage(file, 900, .8);
+      const path = `${UID}/${folder}/${uuid()}.jpg`;
+      db.media = db.media || {}; db.media[path] = await blobToDataURL(blob); persist(); return path;
+    },
+    async mediaUrl(path) { return (db.media || {})[path] || null; },
+    async removeMedia(path) { if (db.media) { delete db.media[path]; persist(); } },
+    reset() { localStorage.removeItem(KEY); },
+  };
+  return api;
+}
+
+function seedDemo(U) {
+  const today = startOfDay();
+  const d = n => isoDate(addDays(today, n));
+  const now = new Date().toISOString();
+  const row = o => ({id: uuid(), user_id: U, created_at: now, updated_at: now, ...o});
+  const y = today.getFullYear(), m = today.getMonth();
+  const monthEnd = isoDate(new Date(y, m + 1, 0));
+  const habits = [row({name:'Morning pages', sort_order:0, active:true}), row({name:'Walk 8,000 steps', sort_order:1, active:true}), row({name:'Read 20 pages', sort_order:2, active:true})];
+  const pattern = [[1,1,0,1,1,1],[1,0,1,1,0,1],[0,1,1,1,1,0]];
+  const habit_logs = [];
+  habits.forEach((h, hi) => pattern[hi].forEach((on, i) => { if (on) habit_logs.push(row({habit_id: h.id, log_date: d(i - 6), done: true})); }));
+  const cur = guessCurrency();
+  const k = cur === 'INR' ? 1 : 0.012;
+  return { media: {}, tables: {
+    profiles: [{user_id: U, preferred_name: 'Ava', word_of_year: 'Bloom', life_sentence: 'A calm, abundant life built on steady habits, deep friendships and work I am proud of.',
+      focus_areas: ['Wealth & Abundance','Health & Wellness','Personal Growth'], currency: cur, onboarded: true, settings: {}, photo_path: null, created_at: now, updated_at: now}],
+    habits, habit_logs,
+    goals: [
+      row({title:'Launch my personal portfolio site', category:'Career & Ambition', status:'in_progress', progress:70, target_date: monthEnd}),
+      row({title:'Build a six-month emergency fund', category:'Wealth & Abundance', status:'in_progress', progress:45, target_date: d(140)}),
+      row({title:'Run a 10K without stopping', category:'Health & Wellness', status:'in_progress', progress:30, target_date: d(90)}),
+    ],
+    transactions: [
+      row({txn_date: d(-((today.getDate()-1))), kind:'income', category:'Salary', amount: Math.round(92000*k), description:'Monthly salary'}),
+      row({txn_date: d(0), kind:'expense', category:'Groceries', amount: Math.round(6200*k), description:'Weekly market'}),
+      row({txn_date: d(0), kind:'expense', category:'Home', amount: Math.round(24000*k), description:'Rent'}),
+      row({txn_date: d(0), kind:'expense', category:'Dining', amount: Math.round(3100*k), description:'Dinner with friends'}),
+      row({txn_date: d(0), kind:'transfer', category:'Transfer', amount: Math.round(20000*k), description:'Moved to savings account (not income)'}),
+      row({txn_date: d(0), kind:'savings', category:'Savings', amount: Math.round(15000*k), description:'Emergency fund'}),
+    ].filter(t => t.txn_date.slice(0,7) === isoDate(today).slice(0,7)),
+    books: [row({title:'The Artist’s Way', author:'Julia Cameron', genre:'Creativity', status:'reading', start_date: d(-9)})],
+    trips: [
+      row({title:'Autumn in Kyoto', destination:'Kyoto', country:'Japan', status:'planned', start_date: d(75), end_date: d(83), companions:'Meera', featured:true}),
+      row({title:'Slow summer on the coast', destination:'Amalfi Coast', country:'Italy', status:'dream', featured:true}),
+      row({title:'Tiles and pastries', destination:'Lisbon', country:'Portugal', status:'dream', featured:true}),
+    ],
+    daily_entries: [row({entry_date: d(0), priorities: [{text:'Finish the portfolio About page', done:false},{text:'45-minute walk before lunch', done:true},{text:'Call Mum', done:false}], free_entry: ''})],
+  }};
+}
+
+/* =====================================================================
+   APP STATE, SAVE STATUS, OUTBOX (offline-safe autosave)
+   ===================================================================== */
+let B = null; // active backend
+const state = { session: null, profile: null, recovery: false };
+
+const SaveStatus = {
+  value: 'saved',
+  labels: {pending:'Unsaved changes…', saving:'Saving…', saved:'All changes saved', offline:'Offline · kept on this device', error:'Couldn’t save · will retry'},
+  set(v) {
+    this.value = v;
+    const el = $('#save-status'); if (!el) return;
+    el.dataset.state = v; $('span', el).textContent = this.labels[v];
+  },
+};
+
+const Debouncers = new Map();
+function debounced(key, fn, ms = 700) {
+  const ex = Debouncers.get(key); if (ex) clearTimeout(ex.t);
+  const t = setTimeout(() => { Debouncers.delete(key); fn(); }, ms);
+  Debouncers.set(key, {t, fn});
+  SaveStatus.set('pending');
+}
+function flushDebounced() { for (const [k, {t, fn}] of [...Debouncers]) { clearTimeout(t); Debouncers.delete(k); fn(); } }
+
+// Every autosaved change is written to localStorage FIRST, then sent.
+// If the network fails, the change stays queued and is retried.
+const Outbox = {
+  key() { return `becoming-outbox:${B?.kind}:${state.session?.user?.id}`; },
+  read() { try { return JSON.parse(localStorage.getItem(this.key())) || []; } catch { return []; } },
+  write(a) { try { localStorage.setItem(this.key(), JSON.stringify(a)); } catch {} },
+  keyOf(table, row, onConflict) { return table + '|' + onConflict.split(',').filter(c => c !== 'user_id').map(c => String(row[c])).join('|'); },
+  put(table, row, onConflict = 'id') {
+    const a = this.read(); const key = this.keyOf(table, row, onConflict);
+    const i = a.findIndex(x => x.key === key);
+    if (i > -1) a[i] = {...a[i], row: {...a[i].row, ...row}, failed: 0};
+    else a.push({key, table, row, onConflict, failed: 0});
+    this.write(a);
+    return this.flush();
+  },
+  pending(table) { return this.read().filter(x => x.table === table).map(x => x.row); },
+  busy: false, again: false,
+  async flush() {
+    if (!B || !state.session) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try {
+      const items = this.read();
+      if (!items.length) { if (!Debouncers.size) SaveStatus.set('saved'); return; }
+      if (!navigator.onLine) { SaveStatus.set('offline'); return; }
+      SaveStatus.set('saving');
+      let hadError = false;
+      for (const item of items) {
+        try {
+          await B.upsert(item.table, item.row, item.onConflict);
+          const cur = this.read(); const j = cur.findIndex(x => x.key === item.key);
+          if (j > -1 && JSON.stringify(cur[j].row) === JSON.stringify(item.row)) { cur.splice(j, 1); this.write(cur); }
+          else if (j > -1) this.again = true;
+        } catch (err) {
+          if (isNetworkError(err)) { SaveStatus.set('offline'); return; }
+          hadError = true; console.error('Save failed', item, err);
+          const cur = this.read(); const j = cur.findIndex(x => x.key === item.key);
+          if (j > -1) { cur[j].failed = (cur[j].failed || 0) + 1; this.write(cur); if (cur[j].failed === 1) toast('Couldn’t save: ' + friendlyError(err), 'error', 6000); }
+        }
+      }
+      SaveStatus.set(hadError ? 'error' : (Debouncers.size ? 'pending' : 'saved'));
+    } finally {
+      this.busy = false;
+      if (this.again) { this.again = false; setTimeout(() => this.flush(), 60); }
+    }
+  },
+};
+window.addEventListener('online', () => { $('.banner.offline')?.setAttribute('hidden', ''); Outbox.flush(); });
+window.addEventListener('offline', () => { $('.banner.offline')?.removeAttribute('hidden'); SaveStatus.set('offline'); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushDebounced(); });
+window.addEventListener('beforeunload', e => {
+  flushDebounced();
+  // Data is already in localStorage; warn only if something hasn't reached the server yet.
+  if (state.session && Outbox.read().length && navigator.onLine) { e.preventDefault(); e.returnValue = ''; }
+});
+setInterval(() => Outbox.flush(), 30000);
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+const app = $('#app');
+function renderLoading(msg = 'Opening your journal…') {
+  app.innerHTML = `<div class="loading"><div><div class="mark">The Becoming Journal</div><p class="muted" style="margin-top:8px">${esc(msg)}</p><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div></div></div>`;
+}
+function renderFatal(title, detail, actions = '') {
+  app.innerHTML = `<div class="loading"><div style="max-width:520px">
+    <p class="eyebrow">Something needs attention</p><h1 style="font-size:38px;margin:12px 0">${esc(title)}</h1>
+    <p class="muted">${esc(detail)}</p>
+    <div class="row" style="justify-content:center;margin-top:24px"><button class="btn btn-primary" onclick="location.reload()">Try again</button>${actions}</div></div></div>`;
+}
+function resolveConfig() {
+  let url = CONFIG.SUPABASE_URL, key = CONFIG.SUPABASE_PUBLISHABLE_KEY, source = 'file';
+  if (!url || !key) {
+    try { const c = JSON.parse(localStorage.getItem('becoming-config')); if (c?.url && c?.key) { url = c.url; key = c.key; source = 'browser'; } } catch {}
+  }
+  return url && key ? {url: url.trim().replace(/\/+$/, ''), key: key.trim(), source} : null;
+}
+function checkKeyIsSafe(key) {
+  if (/^sb_secret_/i.test(key)) return 'This is a SECRET key. Use the publishable key (sb_publishable_…) instead — never put a secret key in a website.';
+  if (key.split('.').length === 3) {
+    try { const p = JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); if (p.role === 'service_role') return 'This is the service_role key. It bypasses all security and must never be used in a website. Use the publishable / anon key.'; } catch {}
+  }
+  return null;
+}
+
+async function boot() {
+  renderLoading();
+  if (localStorage.getItem('becoming-mode') === 'demo') {
+    B = makeDemoBackend();
+    return startSession(await B.auth.session());
+  }
+  const cfg = resolveConfig();
+  if (!cfg) return renderSetup();
+  const unsafe = checkKeyIsSafe(cfg.key);
+  if (unsafe) return renderSetup(unsafe);
+  if (!window.supabase?.createClient) return renderFatal('Couldn’t load the sign-in service', 'The Supabase library didn’t load. Check your internet connection and refresh.');
+  state.recovery = /type=recovery/.test(location.hash + location.search);
+  try { B = makeSupabaseBackend(cfg.url, cfg.key); }
+  catch (e) { return renderSetup('That Supabase URL doesn’t look right: ' + e.message); }
+  B.auth.onChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { state.recovery = true; renderAuth('recovery'); return; }
+    if (event === 'SIGNED_OUT') { state.session = null; state.profile = null; renderAuth('signin'); return; }
+    if (event === 'SIGNED_IN' && session && !state.recovery && state.session?.user?.id !== session.user.id) startSession(session);
+  });
+  try {
+    const session = await B.auth.session();
+    if (state.recovery) return renderAuth('recovery');
+    if (session) startSession(session); else renderAuth('signin');
+  } catch (e) {
+    renderFatal('Couldn’t reach your journal', friendlyError(e));
+  }
+}
+
+let starting = false;
+async function startSession(session) {
+  if (starting) return; starting = true;
+  try {
+    state.session = session; B.setUser(session.user.id);
+    renderLoading();
+    let profile = await B.one('profiles');
+    if (!profile) profile = await B.upsert('profiles', {currency: guessCurrency()}, 'user_id');
+    state.profile = profile;
+    Outbox.flush();
+    if (!profile.onboarded) renderOnboarding(); else renderShell();
+  } catch (e) {
+    console.error(e);
+    renderFatal('Couldn’t open your journal', friendlyError(e),
+      `<button class="btn btn-ghost" onclick="B.auth.signOut()">Sign out</button>`);
+  } finally { starting = false; }
+}
+function enterDemo() { localStorage.setItem('becoming-mode', 'demo'); location.hash = ''; location.reload(); }
+
+/* =====================================================================
+   SETUP SCREEN (shown only when no Supabase keys are configured)
+   ===================================================================== */
+function authArt() {
+  return `<aside class="auth-art" aria-hidden="false">
+    <div><p class="eyebrow">Volume ${YEAR}</p>
+      <h1 class="auth-title">The Becoming<br><em>Journal</em></h1>
+      <p class="auth-theme">Growth · Maturity · Abundance</p>
+      <div class="auth-rule"></div>
+      <p class="auth-tag">A year of becoming more of myself.</p></div>
+    <div class="auth-year" aria-hidden="true">${YEAR}</div></aside>`;
+}
+function renderSetup(error = '') {
+  app.innerHTML = `<div class="auth">${authArt()}
+    <main class="auth-panel"><div class="auth-form-wrap">
+      <p class="eyebrow">First-time setup</p>
+      <h2>Connect your journal</h2>
+      <p class="muted">Your journal stores everything in your own Supabase project, so it follows you across devices.</p>
+      <ol class="setup-steps">
+        <li>Create a free project at supabase.com.</li>
+        <li>Run <strong>supabase/schema.sql</strong> in its SQL Editor.</li>
+        <li>Copy the Project URL and <strong>publishable</strong> key from Project Settings → API Keys.</li>
+      </ol>
+      ${error ? `<div class="form-error" role="alert">${esc(error)}</div>` : ''}
+      <form id="setup-form" novalidate>
+        <div class="field"><label for="s-url">Project URL</label><input class="input" id="s-url" type="url" placeholder="https://yourproject.supabase.co" required autocomplete="off"></div>
+        <div class="field"><label for="s-key">Publishable key</label><input class="input" id="s-key" type="text" placeholder="sb_publishable_…" required autocomplete="off" spellcheck="false">
+          <span class="hint">Never use the secret or service_role key.</span></div>
+        <button class="btn btn-primary btn-block" type="submit">Connect</button>
+      </form>
+      <p class="form-note" style="margin-top:18px">This saves the keys in <em>this browser only</em>. For the published site, paste them into the CONFIG block at the top of index.html so every device connects automatically.</p>
+      <div class="divider">or</div>
+      <button class="btn btn-ghost btn-block" id="demo-btn" type="button">Explore the demo journal</button>
+      <p class="auth-switch">Demo mode uses sample data stored only in this browser.</p>
+    </div></main></div>`;
+  $('#demo-btn').onclick = enterDemo;
+  $('#setup-form').onsubmit = e => {
+    e.preventDefault();
+    const url = $('#s-url').value.trim(), key = $('#s-key').value.trim();
+    if (!/^https:\/\/.+/.test(url)) return renderSetup('Please enter your Project URL, starting with https://');
+    if (!key) return renderSetup('Please paste your publishable key.');
+    const unsafe = checkKeyIsSafe(key); if (unsafe) return renderSetup(unsafe);
+    localStorage.setItem('becoming-config', JSON.stringify({url, key}));
+    location.reload();
+  };
+}
+
+/* =====================================================================
+   AUTH SCREENS
+   ===================================================================== */
+function pwField(id, label, autocomplete) {
+  return `<div class="field"><label for="${id}">${label}</label><div class="pw-wrap">
+    <input class="input" id="${id}" type="password" required minlength="8" autocomplete="${autocomplete}">
+    <button class="icon-btn" type="button" data-toggle-pw="${id}" aria-label="Show password">${icon('eye')}</button></div></div>`;
+}
+function renderAuth(mode = 'signin', note = '') {
+  const views = {
+    signin: { eyebrow:'Welcome back', title:'Open your journal', sub:'Sign in to continue becoming.',
+      form:`<div class="field"><label for="a-email">Email</label><input class="input" id="a-email" type="email" required autocomplete="email"></div>
+        ${pwField('a-pw','Password','current-password')}
+        <div class="auth-links"><span></span><button class="btn-text" type="button" data-mode="reset">Forgot password?</button></div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>`,
+      foot:`New here? <button class="btn-text" type="button" data-mode="signup">Create your journal</button>` },
+    signup: { eyebrow:'Begin', title:'Create your journal', sub:'One account, every device. Your entries are private to you.',
+      form:`<div class="field"><label for="a-email">Email</label><input class="input" id="a-email" type="email" required autocomplete="email"></div>
+        ${pwField('a-pw','Password (at least 8 characters)','new-password')}
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>`,
+      foot:`Already have a journal? <button class="btn-text" type="button" data-mode="signin">Sign in</button>` },
+    reset: { eyebrow:'Reset password', title:'Find your way back', sub:'We’ll email you a link to choose a new password.',
+      form:`<div class="field"><label for="a-email">Email</label><input class="input" id="a-email" type="email" required autocomplete="email"></div>
+        <button class="btn btn-primary btn-block" type="submit">Send reset link</button>`,
+      foot:`<button class="btn-text" type="button" data-mode="signin">Back to sign in</button>` },
+    recovery: { eyebrow:'Reset password', title:'Choose a new password', sub:'Make it something only you would know.',
+      form:`${pwField('a-pw','New password','new-password')}${pwField('a-pw2','Confirm new password','new-password')}
+        <button class="btn btn-primary btn-block" type="submit">Save new password</button>`, foot:'' },
+    check: { eyebrow:'Almost there', title:'Check your inbox', sub:'',
+      form:`<p class="form-note">We sent a confirmation link to your email. Open it on this device, and you’ll return here signed in.</p>`,
+      foot:`<button class="btn-text" type="button" data-mode="signin">Back to sign in</button>` },
+  };
+  const v = views[mode];
+  app.innerHTML = `<div class="auth">${authArt()}
+    <main class="auth-panel"><div class="auth-form-wrap">
+      <p class="eyebrow">${v.eyebrow}</p><h2>${v.title}</h2>${v.sub ? `<p class="muted">${v.sub}</p>` : '<p class="muted"></p>'}
+      <div id="auth-msg">${note ? `<div class="form-note" role="status">${esc(note)}</div>` : ''}</div>
+      <form id="auth-form" novalidate>${v.form}</form>
+      ${v.foot ? `<p class="auth-switch">${v.foot}</p>` : ''}
+      ${mode === 'signin' || mode === 'signup' ? `<div class="divider">or</div>
+        <button class="btn btn-ghost btn-block" type="button" id="demo-btn">Explore the demo journal</button>` : ''}
+    </div></main></div>`;
+  $$('[data-mode]').forEach(b => b.onclick = () => renderAuth(b.dataset.mode));
+  $$('[data-toggle-pw]').forEach(b => b.onclick = () => {
+    const i = $('#' + b.dataset.togglePw); const show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+  $('#demo-btn')?.addEventListener('click', enterDemo);
+  setTimeout(() => $('#auth-form input')?.focus(), 30);
+  const form = $('#auth-form');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('button[type="submit"]', form);
+    const msg = $('#auth-msg');
+    const showErr = t => { msg.innerHTML = `<div class="form-error" role="alert">${esc(t)}</div>`; };
+    const email = $('#a-email')?.value.trim(), pw = $('#a-pw')?.value;
+    if ($('#a-email') && !/^\S+@\S+\.\S+$/.test(email)) return showErr('Please enter a valid email address.');
+    if ($('#a-pw') && mode !== 'signin' && pw.length < 8) return showErr('Your password needs at least 8 characters.');
+    if (mode === 'signin' && !pw) return showErr('Please enter your password.');
+    if (mode === 'recovery' && pw !== $('#a-pw2').value) return showErr('The two passwords don’t match.');
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      if (mode === 'signin') { const r = await B.auth.signIn(email, pw); await startSession(r.session); }
+      else if (mode === 'signup') {
+        const r = await B.auth.signUp(email, pw);
+        if (r.session) await startSession(r.session);
+        else if (r.user && Array.isArray(r.user.identities) && r.user.identities.length === 0) showErr('An account with this email already exists. Try signing in.');
+        else renderAuth('check');
+      }
+      else if (mode === 'reset') { await B.auth.reset(email); renderAuth('signin', 'If an account exists for that email, a reset link is on its way.'); }
+      else if (mode === 'recovery') {
+        await B.auth.updatePassword(pw);
+        state.recovery = false; history.replaceState(null, '', location.pathname);
+        toast('Your password has been updated.');
+        await startSession(await B.auth.session());
+      }
+    } catch (err) { showErr(friendlyError(err)); }
+    finally { btn.removeAttribute('aria-busy'); }
+  };
+}
+
+/* =====================================================================
+   ONBOARDING
+   ===================================================================== */
+function chipPicker(el, {options, selected, onChange, addLabel = 'Add your own'}) {
+  let opts = [...new Set([...options, ...selected])];
+  let sel = new Set(selected);
+  const draw = () => {
+    el.innerHTML = `<div class="chips" role="group">${opts.map(o => `<button type="button" class="chip" aria-pressed="${sel.has(o)}" data-v="${esc(o)}">${sel.has(o) ? icon('check') : ''}${esc(o)}</button>`).join('')}</div>
+      <div class="chip-add"><label class="sr-only" for="chip-new-${el.id}">${addLabel}</label><input class="input" id="chip-new-${el.id}" placeholder="${addLabel}…" maxlength="40">
+      <button type="button" class="btn btn-soft" data-add>${icon('plus')}Add</button></div>`;
+    $$('.chip', el).forEach(c => c.onclick = () => { const v = c.dataset.v; sel.has(v) ? sel.delete(v) : sel.add(v); onChange([...sel]); draw(); $(`.chip[data-v="${CSS.escape(v)}"]`, el)?.focus(); });
+    const inp = $('input', el);
+    const add = () => { const v = inp.value.trim(); if (!v) return; if (!opts.includes(v)) opts.push(v); sel.add(v); onChange([...sel]); draw(); $('input', el).focus(); };
+    $('[data-add]', el).onclick = add;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+  };
+  draw();
+}
+
+function renderOnboarding() {
+  const draftKey = `becoming-onboarding:${state.session.user.id}`;
+  let d; try { d = JSON.parse(localStorage.getItem(draftKey)); } catch {}
+  const p = state.profile;
+  d = d || { step: 0, preferred_name: p.preferred_name || '', word_of_year: p.word_of_year || '', life_sentence: p.life_sentence || '',
+    focus_areas: p.focus_areas?.length ? p.focus_areas : [], currency: p.currency || guessCurrency() };
+  let photoFile = null, photoPreview = null;
+  const saveDraft = () => { try { localStorage.setItem(draftKey, JSON.stringify(d)); } catch {} };
+  const STEPS = 6;
+
+  const views = [
+    () => `<div class="welcome-mark">Welcome.</div>
+      <h1>This is the beginning of <em>${YEAR}</em>.</h1>
+      <p class="lead">A private, beautiful place for your goals, days, money, books, travels and memories. Let’s make it yours with a few gentle questions. You can change every answer later.</p>`,
+    () => `<p class="eyebrow">01 · Your name</p><h1>What should your journal <em>call you</em>?</h1>
+      <p class="lead">This is how you’ll be greeted each day.</p>
+      <div class="field"><label class="sr-only" for="o-name">Preferred name</label>
+      <input class="input input-lg" id="o-name" value="${esc(d.preferred_name)}" maxlength="40" placeholder="Your name" autocomplete="given-name"></div>`,
+    () => `<p class="eyebrow">02 · Your word</p><h1>Choose your <em>word</em> for ${YEAR}.</h1>
+      <p class="lead">One word to return to when the year gets loud.</p>
+      <div class="field"><label class="sr-only" for="o-word">Word of the year</label>
+      <input class="input input-lg" id="o-word" value="${esc(d.word_of_year)}" maxlength="30" placeholder="e.g. Rooted"></div>
+      <p class="label" style="margin-bottom:10px">Need a little inspiration?</p>
+      <div class="chips">${WORD_IDEAS.map(w => `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('')}</div>`,
+    () => `<p class="eyebrow">03 · Your intention</p><h1>Describe the life you want to <em>build</em>.</h1>
+      <p class="lead">One honest sentence. It will sit at the heart of your dashboard.</p>
+      <div class="field"><label class="sr-only" for="o-sentence">The life I want to build</label>
+      <textarea class="textarea" id="o-sentence" maxlength="220" rows="3" style="font-family:var(--serif);font-size:22px" placeholder="A calm, abundant life built on…">${esc(d.life_sentence)}</textarea>
+      <span class="hint"><span id="o-count">${d.life_sentence.length}</span>/220</span></div>`,
+    () => `<p class="eyebrow">04 · Your focus</p><h1>Where will you <em>grow</em> this year?</h1>
+      <p class="lead">Choose the areas that matter most. They’ll shape your goals and vision board.</p>
+      <div id="o-focus"></div>`,
+    () => `<p class="eyebrow">05 · A photograph</p><h1>Add a <em>photo</em>, if you’d like.</h1>
+      <p class="lead">Optional. It appears beside your name. Only you can see it.</p>
+      <div class="photo-drop"><div class="avatar-xl" id="o-avatar">${photoPreview ? `<img src="${photoPreview}" alt="Your chosen photo">` : esc(initial(d.preferred_name))}</div>
+      <div><label class="btn btn-ghost" for="o-photo" tabindex="0">${icon('upload')}Choose a photo</label>
+      <input type="file" id="o-photo" accept="image/*" class="sr-only">
+      ${photoPreview ? `<button type="button" class="btn-text" id="o-photo-clear" style="margin-left:10px">Remove</button>` : ''}
+      <p class="hint muted" style="margin-top:10px;font-size:13px">JPG, PNG or WebP. Large photos are resized automatically.</p></div></div>`,
+  ];
+
+  const draw = () => {
+    const s = d.step;
+    app.innerHTML = `<div class="onb">
+      <div class="onb-top"><div class="onb-brand">The Becoming Journal · ${YEAR}</div>
+        <div class="onb-progress" aria-label="Step ${s + 1} of ${STEPS}">${Array.from({length: STEPS}, (_, i) => `<span class="${i <= s ? 'on' : ''}"></span>`).join('')}</div></div>
+      <div class="onb-stage"><form class="onb-card" id="onb-form" novalidate>${views[s]()}<div id="onb-err"></div></form></div>
+      <div class="onb-nav">
+        ${s > 0 ? `<button class="btn btn-ghost" type="button" id="onb-back">${icon('back')}Back</button>` : '<span></span>'}
+        <div class="row">${s === 5 ? `<button class="btn btn-text" type="button" id="onb-skip">Skip for now</button>` : ''}
+        <button class="btn btn-primary" type="submit" form="onb-form" id="onb-next">${s === 0 ? 'Begin' : s === 5 ? 'Open my journal' : 'Continue'}${icon('arrow')}</button></div>
+      </div></div>`;
+    const f = $('#onb-form');
+    setTimeout(() => $('input:not([type=file]),textarea', f)?.focus(), 60);
+    $('#onb-back')?.addEventListener('click', () => { d.step--; saveDraft(); draw(); });
+    $('#o-name')?.addEventListener('input', e => { d.preferred_name = e.target.value; saveDraft(); });
+    $('#o-word')?.addEventListener('input', e => { d.word_of_year = e.target.value; saveDraft(); });
+    $$('[data-word]').forEach(b => b.onclick = () => { d.word_of_year = b.dataset.word; $('#o-word').value = b.dataset.word; saveDraft(); });
+    $('#o-sentence')?.addEventListener('input', e => { d.life_sentence = e.target.value; $('#o-count').textContent = e.target.value.length; saveDraft(); });
+    if (s === 4) chipPicker($('#o-focus'), {options: FOCUS_DEFAULTS, selected: d.focus_areas, onChange: v => { d.focus_areas = v; saveDraft(); }, addLabel: 'Add a focus area'});
+    $('#o-photo')?.addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      if (!file.type.startsWith('image/')) return toast('Please choose an image file.', 'error');
+      photoFile = file; if (photoPreview) URL.revokeObjectURL(photoPreview); photoPreview = URL.createObjectURL(file); draw();
+    });
+    $('label[for="o-photo"]')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#o-photo').click(); } });
+    $('#o-photo-clear')?.addEventListener('click', () => { photoFile = null; photoPreview = null; draw(); });
+    $('#onb-skip')?.addEventListener('click', () => { photoFile = null; finish(); });
+    f.onsubmit = e => {
+      e.preventDefault();
+      const err = t => { $('#onb-err').innerHTML = `<div class="form-error" role="alert" style="margin-top:14px">${esc(t)}</div>`; };
+      if (s === 1 && !d.preferred_name.trim()) return err('Please tell us what to call you.');
+      if (s === 2 && !d.word_of_year.trim()) return err('Choose a word — you can always change it later.');
+      if (s === 3 && !d.life_sentence.trim()) return err('Write a sentence, even a simple one.');
+      if (s === 4 && !d.focus_areas.length) return err('Choose at least one focus area.');
+      if (s < 5) { d.step++; saveDraft(); draw(); } else finish();
+    };
+  };
+
+  const finish = async () => {
+    const btn = $('#onb-next'); btn?.setAttribute('aria-busy', 'true');
+    let photo_path = state.profile.photo_path || null;
+    if (photoFile) {
+      try { photo_path = await B.upload(photoFile, 'profile'); }
+      catch (e) { toast('Your photo couldn’t be uploaded: ' + friendlyError(e) + ' You can add it later in Settings.', 'error', 6000); }
+    }
+    try {
+      state.profile = await B.upsert('profiles', {
+        preferred_name: d.preferred_name.trim(), word_of_year: d.word_of_year.trim(), life_sentence: d.life_sentence.trim(),
+        focus_areas: d.focus_areas, currency: d.currency, photo_path, onboarded: true }, 'user_id');
+      localStorage.removeItem(draftKey);
+      location.hash = '#/dashboard';
+      renderShell();
+      toast(`Welcome, ${state.profile.preferred_name}. Your ${YEAR} begins here.`);
+    } catch (e) {
+      btn?.removeAttribute('aria-busy');
+      $('#onb-err').innerHTML = `<div class="form-error" role="alert" style="margin-top:14px">${esc(friendlyError(e))} Your answers are kept on this device — try again.</div>`;
+    }
+  };
+  draw();
+}
+
+/* =====================================================================
+   SHELL + ROUTER
+   ===================================================================== */
+async function avatarHTML(cls = 'avatar') {
+  const p = state.profile;
+  const url = p.photo_path ? await B.mediaUrl(p.photo_path) : null;
+  return `<div class="${cls}">${url ? `<img src="${esc(url)}" alt="">` : esc(initial(p.preferred_name))}</div>`;
+}
+function navLink(s) {
+  return `<a class="nav-link" href="#/${s.id}" data-nav="${s.id}">${icon(s.icon)}<span>${esc(s.label)}</span>${s.phase > 1 ? `<span class="soon">Soon</span>` : ''}</a>`;
+}
+async function renderShell() {
+  const groups = ['Today','Dream','Live','Reflect'];
+  const p = state.profile;
+  app.innerHTML = `<a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/dashboard"><div class="brand-name">The Becoming <em>Journal</em></div><div class="brand-year">VOLUME ${YEAR}</div></a>
+      <a class="me" href="#/settings" aria-label="Your profile and settings"><span id="side-avatar"><div class="avatar">${esc(initial(p.preferred_name))}</div></span>
+        <div style="min-width:0"><div class="me-name">${esc(p.preferred_name || 'You')}</div><div class="me-word">${esc(p.word_of_year || '')}</div></div></a>
+      <nav style="display:flex;flex-direction:column;gap:14px">
+        ${groups.map(g => `<div class="nav-group"><div class="nav-label">${g}</div>${SECTIONS.filter(s => s.group === g).map(navLink).join('')}</div>`).join('')}
+      </nav>
+      <div class="sidebar-foot">
+        <a class="nav-link" href="#/settings" data-nav="settings">${icon('settings')}<span>Settings & backup</span></a>
+        <button class="nav-link as-btn" type="button" id="logout-btn">${icon('logout')}<span>${B.kind === 'demo' ? 'Exit demo' : 'Sign out'}</span></button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="workspace">
+      ${B.kind === 'demo' ? `<div class="banner demo" role="note"><strong>Demo mode.</strong> Sample data stored only in this browser — not your real account. <button class="btn-text" type="button" id="exit-demo">Exit demo</button></div>` : ''}
+      <div class="banner offline" role="status" ${navigator.onLine ? 'hidden' : ''}>You’re offline. Keep writing — changes are kept on this device and will sync when you reconnect.</div>
+      <header class="topbar" id="topbar">
+        <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
+        <form class="search" role="search" id="search-form"><label class="sr-only" for="q">Search your journal</label>${icon('search')}
+          <input id="q" type="search" placeholder="Search goals, books, trips, entries…" autocomplete="off"></form>
+        <div class="save-status" id="save-status" data-state="saved" aria-live="polite"><span>All changes saved</span></div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>`;
+  avatarHTML().then(h => { const el = $('#side-avatar'); if (el) el.innerHTML = h; });
+  const sidebar = $('#sidebar'), scrim = $('#scrim'), menu = $('#menu-btn');
+  const setNav = open => { sidebar.classList.toggle('open', open); scrim.classList.toggle('show', open); menu.setAttribute('aria-expanded', open); if (open) $('a', sidebar)?.focus(); };
+  menu.onclick = () => setNav(true);
+  scrim.onclick = () => setNav(false);
+  sidebar.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
+  sidebar.addEventListener('keydown', e => { if (e.key === 'Escape') { setNav(false); menu.focus(); } });
+  $('#logout-btn').onclick = signOut;
+  $('#exit-demo')?.addEventListener('click', signOut);
+  $('#search-form').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) location.hash = '#/search?q=' + encodeURIComponent(q); };
+  window.addEventListener('scroll', () => $('#topbar')?.classList.toggle('scrolled', scrollY > 4), {passive: true});
+  if (!location.hash.startsWith('#/')) history.replaceState(null, '', '#/dashboard');
+  renderRoute(true);
+  SaveStatus.set(Outbox.read().length ? (navigator.onLine ? 'saving' : 'offline') : 'saved');
+}
+async function signOut() {
+  flushDebounced();
+  if (B.kind !== 'demo' && Outbox.read().length) {
+    await Outbox.flush();
+    if (Outbox.read().length && !(await confirmDialog({title: 'Some changes haven’t synced', message: 'A few recent changes haven’t reached your account yet (you may be offline). If you sign out now they stay on this device and will sync next time you sign in here.', confirmLabel: 'Sign out anyway'}))) return;
+  }
+  await B.auth.signOut();
+}
+function parseRoute() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  return {route: path || 'dashboard', params: new URLSearchParams(qs || '')};
+}
+window.addEventListener('hashchange', () => { if (state.session && state.profile?.onboarded && $('#main') && location.hash.startsWith('#/')) renderRoute(); });
+let routeToken = 0;
+async function renderRoute(initialLoad = false) {
+  flushDebounced();
+  const {route, params} = parseRoute();
+  const main = $('#main'); if (!main) return;
+  const token = ++routeToken;
+  $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', false));
+  const navEl = $(`[data-nav="${CSS.escape(route)}"]`); if (navEl) navEl.setAttribute('aria-current', 'page');
+  const section = SECTIONS.find(s => s.id === route);
+  document.title = `${route === 'dashboard' ? 'My 2027' : section?.label || (route === 'settings' ? 'Settings' : route === 'search' ? 'Search' : 'Journal')} · The Becoming Journal`;
+  window.scrollTo(0, 0);
+  try {
+    if (route === 'dashboard') await renderDashboard(main, () => token === routeToken);
+    else if (route === 'settings') await renderSettings(main);
+    else if (route === 'search') await renderSearch(main, params.get('q') || '', () => token === routeToken);
+    else if (section) renderSoon(main, section);
+    else { history.replaceState(null, '', '#/dashboard'); return renderRoute(); }
+  } catch (e) {
+    console.error(e);
+    if (token === routeToken) main.innerHTML = `<div class="page"><div class="page-head"><p class="eyebrow">Couldn’t load this page</p><h1>Let’s try that again</h1><p>${esc(friendlyError(e))}</p></div><button class="btn btn-primary" onclick="renderRoute()">Retry</button></div>`;
+  }
+  if (!initialLoad) main.focus({preventScroll: true});
+}
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+function yearCountdown() {
+  const today = startOfDay();
+  const start = new Date(YEAR, 0, 1), end = new Date(YEAR + 1, 0, 1);
+  const total = dayDiff(start, end);
+  if (today < start) {
+    const yStart = new Date(today.getFullYear(), 0, 1);
+    return {mode: 'before', days: dayDiff(today, start), pct: Math.round((dayOfYear(today) / dayDiff(yStart, start)) * 100)};
+  }
+  if (today >= end) return {mode: 'after', total};
+  const lived = dayDiff(start, today) + 1;
+  return {mode: 'during', days: total - lived + 1, lived, total, pct: Math.round((lived / total) * 100)};
+}
+function dailyPick(list, salt = 0) { if (!list.length) return null; const d = startOfDay(); return list[(d.getFullYear() * 400 + dayOfYear(d) + salt) % list.length]; }
+function streakOf(doneSet, today) {
+  let n = 0, d = startOfDay(today);
+  if (!doneSet.has(isoDate(d))) d = addDays(d, -1); // today not done yet doesn't break a streak
+  while (doneSet.has(isoDate(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+function emptyState(title, text, btn = '') { return `<div class="empty"><h4>${esc(title)}</h4><p>${esc(text)}</p>${btn}</div>`; }
+
+async function renderDashboard(main, isCurrent) {
+  const p = state.profile;
+  const now = new Date(), today = isoDate(now);
+  const ms = isoDate(new Date(now.getFullYear(), now.getMonth(), 1)), me = isoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  main.innerHTML = `<div class="page"><div class="dash-head"><div><p class="eyebrow">${esc(fmtLong(now))}</p>
+    <h1>${greeting()}, <em>${esc(p.preferred_name || 'you')}</em>.</h1><p class="dash-msg">${esc(dailyPick(MESSAGES))}</p></div></div>
+    <div class="grid">${'<div class="skeleton c-8"></div><div class="skeleton c-4"></div><div class="skeleton c-7"></div><div class="skeleton c-5"></div>'}</div></div>`;
+
+  const settled = await Promise.allSettled([
+    B.one('daily_entries', {entry_date: today}),
+    B.list('habits', {eq: {active: true}, order: 'sort_order'}),
+    B.list('habit_logs', {gte: {log_date: isoDate(addDays(now, -60))}, lte: {log_date: today}}),
+    B.list('goals', {neq: {status: 'completed'}, order: 'target_date'}),
+    B.list('transactions', {gte: {txn_date: ms}, lte: {txn_date: me}}),
+    B.list('books', {eq: {status: 'reading'}, order: 'start_date', desc: true, limit: 2}),
+    B.list('trips', {in: {status: ['planned','booked','dream']}, order: 'start_date'}),
+    B.list('affirmations', {order: 'created_at'}),
+  ]);
+  if (!isCurrent()) return;
+  const val = (i, fallback) => settled[i].status === 'fulfilled' ? settled[i].value : fallback;
+  const failed = settled.filter(s => s.status === 'rejected');
+  if (failed.length === settled.length) throw failed[0].reason;
+
+  // Merge any not-yet-synced local changes so the screen never shows stale data.
+  let entry = val(0, null) || {entry_date: today, priorities: []};
+  const pendEntry = Outbox.pending('daily_entries').find(r => r.entry_date === today);
+  if (pendEntry) entry = {...entry, ...pendEntry};
+  const priorities = Array.from({length: 3}, (_, i) => ({text: '', done: false, ...(entry.priorities?.[i] || {})}));
+
+  const habits = val(1, []);
+  const logs = val(2, []);
+  for (const pl of Outbox.pending('habit_logs')) {
+    const i = logs.findIndex(l => l.habit_id === pl.habit_id && l.log_date === pl.log_date);
+    if (i > -1) logs[i] = {...logs[i], ...pl}; else logs.push(pl);
+  }
+  const goals = val(3, []);
+  const txns = val(4, []);
+  const book = val(5, [])[0];
+  const trips = val(6, []);
+  const userAffs = val(7, []);
+  const favs = userAffs.filter(a => a.favorite);
+  const aff = dailyPick(favs.length ? favs : userAffs.length ? userAffs : SEED_AFFIRMATIONS, 3);
+
+  const cd = yearCountdown();
+  const countHTML = cd.mode === 'before'
+    ? `<p class="eyebrow">Countdown</p><div class="num">${cd.days}</div><p class="lbl">${cd.days === 1 ? 'day' : 'days'} until ${YEAR} begins</p>
+       <div class="bar" aria-hidden="true"><span style="width:${cd.pct}%"></span></div><div class="bar-meta"><span>${YEAR - 1}</span><span>${cd.pct}% complete</span></div>
+       <p class="fine">Your journal is ready now. Set your intentions before the year arrives.</p>`
+    : cd.mode === 'during'
+    ? `<p class="eyebrow">${YEAR} so far</p><div class="num">${cd.days}</div><p class="lbl">${cd.days === 1 ? 'day' : 'days'} left in ${YEAR}</p>
+       <div class="bar" role="progressbar" aria-valuenow="${cd.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Year progress"><span style="width:${cd.pct}%"></span></div>
+       <div class="bar-meta"><span>Day ${cd.lived} of ${cd.total}</span><span>${cd.pct}% lived</span></div>`
+    : `<p class="eyebrow">Complete</p><div class="num" style="font-size:56px">${YEAR}</div><p class="lbl">is complete. Thank you for living it fully.</p>`;
+
+  // Habits
+  const week = Array.from({length: 7}, (_, i) => isoDate(addDays(now, i - 6)));
+  const doneMap = new Map(habits.map(h => [h.id, new Set(logs.filter(l => l.habit_id === h.id && l.done).map(l => l.log_date))]));
+  const doneToday = habits.filter(h => doneMap.get(h.id).has(today)).length;
+  const habitsHTML = habits.length ? `
+    <div class="bar" style="margin-bottom:10px" aria-hidden="true"><span id="habit-bar" style="width:${Math.round(doneToday / habits.length * 100)}%"></span></div>
+    <div>${habits.map(h => { const set = doneMap.get(h.id); const st = streakOf(set, now); return `<div class="habit-row">
+      <label class="check"><input type="checkbox" data-habit="${h.id}" ${set.has(today) ? 'checked' : ''}><span class="box">${CHECK_SVG}</span><span>${esc(h.name)}</span></label>
+      <span class="week" aria-label="Done ${week.filter(w => set.has(w)).length} of the last 7 days">${week.map(w => `<i class="${set.has(w) ? 'on' : ''} ${w === today ? 'today' : ''}"></i>`).join('')}</span>
+      <span class="streak">${st ? `${st}-day streak` : '—'}</span></div>`; }).join('')}</div>`
+    : emptyState('Choose your daily habits', 'Pick up to three gentle habits to keep this year. You’ll check them off here each day.', `<button class="btn btn-soft" type="button" data-manage-habits>${icon('plus')}Add habits</button>`);
+
+  // Goals: target date this month first, then in progress
+  const monthGoals = goals.filter(g => g.target_date && g.target_date >= ms && g.target_date <= me);
+  const shownGoals = [...monthGoals, ...goals.filter(g => !monthGoals.includes(g) && g.status === 'in_progress')].slice(0, 3);
+  const goalsHTML = shownGoals.length ? shownGoals.map(g => `<div class="goal-row"><div class="top"><span class="t">${esc(g.title)}</span><span class="p">${g.progress || 0}%</span></div>
+      <div class="bar" role="progressbar" aria-label="${esc(g.title)} progress" aria-valuenow="${g.progress || 0}" aria-valuemin="0" aria-valuemax="100"><span style="width:${g.progress || 0}%"></span></div>
+      <p class="card-sub">${esc(g.category || '')}${g.target_date ? ` · due ${fmtShort(g.target_date)}` : ''}</p></div>`).join('')
+    : emptyState('No goals in motion yet', 'Your goals and their progress will appear here once the Yearly Goals space opens in Phase 2.', '');
+
+  // Finances — transfers are NEVER income
+  const cur = p.currency || 'USD';
+  const income = sum(txns.filter(t => t.kind === 'income'), t => t.amount);
+  const spent = sum(txns.filter(t => t.kind === 'expense'), t => t.amount);
+  const saved = sum(txns.filter(t => t.kind === 'savings'), t => t.amount);
+  const transfers = txns.filter(t => t.kind === 'transfer').length;
+  const finHTML = txns.length ? `<div class="fin-figs">
+      <div class="fig"><div class="k">Income</div><div class="v">${money(income, cur)}</div></div>
+      <div class="fig"><div class="k">Spent</div><div class="v">${money(spent, cur)}</div></div>
+      <div class="fig"><div class="k">Saved</div><div class="v">${money(saved, cur)}</div></div>
+      <div class="fig net"><div class="k">Net</div><div class="v">${money(income - spent, cur)}</div></div></div>
+      <p class="fine">${transfers ? `${transfers} transfer${transfers > 1 ? 's' : ''} between accounts excluded — transfers are never counted as income.` : 'Transfers between accounts are never counted as income.'}</p>`
+    : emptyState('Nothing recorded this month', 'Daily spending and monthly budgets arrive with the planner in Phase 3. Your snapshot will fill in automatically.', '');
+
+  // Book
+  let bookHTML = emptyState('No book on the nightstand', 'Your current read will appear here when the Book Journey opens in Phase 4.', '');
+  if (book) {
+    const coverUrl = book.cover_url || (book.cover_path ? await B.mediaUrl(book.cover_path) : null);
+    if (!isCurrent()) return;
+    bookHTML = `<div class="book"><div class="cover">${coverUrl ? `<img src="${esc(coverUrl)}" alt="">` : `<span class="ct">${esc(book.title)}</span><span class="ca">${esc(book.author || '')}</span>`}</div>
+      <div><span class="tag">Currently reading</span><h4 style="margin-top:10px">${esc(book.title)}</h4><p class="muted">${esc(book.author || '')}</p>
+      ${book.start_date ? `<p class="card-sub">Started ${fmtShort(book.start_date)} · ${Math.max(0, dayDiff(parseDate(book.start_date), now))} days in</p>` : ''}</div></div>`;
+  }
+
+  // Travel: upcoming first, otherwise featured dreams
+  const upcoming = trips.filter(t => t.status !== 'dream' && t.start_date && t.start_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date));
+  const dreams = trips.filter(t => t.status === 'dream' && t.featured);
+  const tripList = (upcoming.length ? upcoming : dreams).slice(0, 2);
+  const travelHTML = tripList.length ? tripList.map(t => `<div class="trip"><div class="stamp">${esc(initial(t.destination || t.title))}</div>
+      <div style="min-width:0"><h4>${esc(t.destination || t.title)}${t.country ? `, <span class="muted" style="font-size:16px">${esc(t.country)}</span>` : ''}</h4>
+      <p class="card-sub">${t.start_date ? `${fmtShort(t.start_date)} · in ${dayDiff(now, parseDate(t.start_date))} days` : 'A dream, waiting for its dates'}${t.companions ? ` · with ${esc(t.companions)}` : ''}</p></div></div>`).join('')
+    : emptyState('No trips planned yet', 'Dream destinations and upcoming journeys arrive with the Travel Journey in Phase 4.', '');
+
+  main.innerHTML = `<div class="page">
+    <div class="dash-head"><div><p class="eyebrow">${esc(fmtLong(now))}</p>
+      <h1>${greeting()}, <em>${esc(p.preferred_name || 'you')}</em>.</h1><p class="dash-msg">${esc(dailyPick(MESSAGES))}</p></div>
+      <button class="btn btn-primary" type="button" id="quick-journal">${icon('feather')}Quick journal entry</button></div>
+
+    <div class="grid">
+      <section class="card cream hero c-8" aria-labelledby="h-word">
+        <p class="eyebrow">My word for ${YEAR}</p>
+        <h2 class="word" id="h-word">${esc(p.word_of_year || 'Becoming')}</h2>
+        ${p.life_sentence ? `<p class="sentence">${esc(p.life_sentence)}</p>` : ''}
+        <div class="theme-line"><span class="tag">Growth</span><span class="tag">Maturity</span><span class="tag">Abundance</span>
+          ${(p.focus_areas || []).slice(0, 4).map(f => `<span class="tag blue">${esc(f)}</span>`).join('')}</div>
+        <div class="hero-orn" aria-hidden="true"></div>
+      </section>
+      <section class="card count c-4" aria-label="Year countdown">${countHTML}</section>
+
+      <section class="card c-7" aria-labelledby="h-prio">
+        <div class="card-head"><div><h2 class="card-title" id="h-prio">Top three today</h2><p class="card-sub">What would make today feel well spent?</p></div></div>
+        <ol class="prio-list">${priorities.map((pr, i) => `<li class="prio-item ${pr.done ? 'done' : ''}" data-i="${i}">
+          <span class="prio-num" aria-hidden="true">${i + 1}</span>
+          <label class="sr-only" for="prio-${i}">Priority ${i + 1}</label>
+          <input class="input input-line" id="prio-${i}" data-prio="${i}" value="${esc(pr.text)}" placeholder="${['The most important thing…','Something for your wellbeing…','Something for someone you love…'][i]}" maxlength="140">
+          <label class="check" title="Mark done"><input type="checkbox" data-prio-done="${i}" ${pr.done ? 'checked' : ''}><span class="box">${CHECK_SVG}</span><span class="sr-only">Priority ${i + 1} done</span></label></li>`).join('')}</ol>
+      </section>
+      <section class="card blue affirm c-5" aria-labelledby="h-aff">
+        <p class="eyebrow" id="h-aff">Today’s affirmation</p>
+        <p class="quote">${esc(aff.text)}</p>
+        <span class="tag cream">${esc(aff.category || 'Affirmation')}</span>
+      </section>
+
+      <section class="card c-6" aria-labelledby="h-hab">
+        <div class="card-head"><div><h2 class="card-title" id="h-hab">Healthy habits</h2><p class="card-sub" id="habit-sub">${habits.length ? `${doneToday} of ${habits.length} complete today` : 'Small promises, kept daily'}</p></div>
+        ${habits.length ? `<button class="btn-text" type="button" data-manage-habits>Edit</button>` : ''}</div>
+        ${habitsHTML}
+      </section>
+      <section class="card c-6" aria-labelledby="h-goal">
+        <div class="card-head"><div><h2 class="card-title" id="h-goal">Goals this month</h2><p class="card-sub">${esc(fmtMonth(now))}</p></div>
+        <a class="btn-text" href="#/goals">All goals</a></div>
+        ${goalsHTML}
+      </section>
+
+      <section class="card c-4" aria-labelledby="h-fin"><div class="card-head"><div><h2 class="card-title" id="h-fin">Money this month</h2><p class="card-sub">${esc(fmtMonth(now))}</p></div></div>${finHTML}</section>
+      <section class="card c-4" aria-labelledby="h-book"><div class="card-head"><h2 class="card-title" id="h-book">On my nightstand</h2></div>${bookHTML}</section>
+      <section class="card c-4" aria-labelledby="h-trip"><div class="card-head"><h2 class="card-title" id="h-trip">${upcoming.length ? 'Upcoming travels' : 'Dream destinations'}</h2></div>${travelHTML}</section>
+
+      ${failed.length ? `<div class="c-12 form-error" role="alert">Some sections couldn’t load (${esc(friendlyError(failed[0].reason))}). Refresh to try again.</div>` : ''}
+
+      <section class="c-12" aria-labelledby="h-quick">
+        <div class="section-title"><h2 id="h-quick">Your journal</h2></div>
+        <div class="quick">${SECTIONS.filter(s => s.id !== 'dashboard').map(s => `<a class="qa" href="#/${s.id}">${icon(s.icon)}<span>${esc(s.label)}</span>${s.phase > 1 ? `<small>Phase ${s.phase}</small>` : ''}</a>`).join('')}</div>
+      </section>
+    </div></div>`;
+
+  // --- Priorities autosave ---
+  const savePriorities = () => Outbox.put('daily_entries', {entry_date: today, priorities: priorities.map(x => ({text: x.text.trim() ? x.text : '', done: !!x.done}))}, 'user_id,entry_date');
+  $$('[data-prio]', main).forEach(inp => inp.addEventListener('input', () => { priorities[+inp.dataset.prio].text = inp.value; debounced('prio-' + today, savePriorities); }));
+  $$('[data-prio-done]', main).forEach(cb => cb.addEventListener('change', () => {
+    const i = +cb.dataset.prioDone; priorities[i].done = cb.checked;
+    cb.closest('.prio-item').classList.toggle('done', cb.checked);
+    flushDebounced(); savePriorities();
+  }));
+
+  // --- Habit toggles ---
+  $$('[data-habit]', main).forEach(cb => cb.addEventListener('change', () => {
+    const id = cb.dataset.habit; const set = doneMap.get(id);
+    cb.checked ? set.add(today) : set.delete(today);
+    Outbox.put('habit_logs', {habit_id: id, log_date: today, done: cb.checked}, 'user_id,habit_id,log_date');
+    const row = cb.closest('.habit-row');
+    const dots = $$('.week i', row); dots[dots.length - 1].classList.toggle('on', cb.checked);
+    const st = streakOf(set, now); $('.streak', row).textContent = st ? `${st}-day streak` : '—';
+    const n = habits.filter(h => doneMap.get(h.id).has(today)).length;
+    $('#habit-sub').textContent = `${n} of ${habits.length} complete today`;
+    $('#habit-bar').style.width = `${Math.round(n / habits.length * 100)}%`;
+    if (n === habits.length && cb.checked) toast('Every habit kept today. Beautifully done.');
+  }));
+  $$('[data-manage-habits]', main).forEach(b => b.onclick = () => manageHabits(habits));
+  $('#quick-journal').onclick = () => quickJournal();
+}
+
+function manageHabits(current) {
+  let rows = current.map(h => ({...h}));
+  if (!rows.length) rows = [{name: ''}, {name: ''}, {name: ''}];
+  const archived = [];
+  const html = () => `<p class="muted" style="margin-bottom:18px">Three gentle daily habits work best. Archived habits keep their history.</p>
+    <div id="hab-rows">${rows.map((r, i) => `<div class="manage-row"><label class="sr-only" for="hab-${i}">Habit ${i + 1}</label>
+      <input class="input" id="hab-${i}" data-i="${i}" value="${esc(r.name)}" maxlength="60" placeholder="e.g. ${['Morning pages','Walk outside','Read 20 pages','Stretch','No phone after 10pm','Drink 2L water'][i] || 'New habit'}">
+      <button class="icon-btn" type="button" data-arch="${i}" aria-label="Archive habit ${i + 1}">${icon('x')}</button></div>`).join('')}</div>
+    ${rows.length < 6 ? `<button class="btn-text" type="button" id="hab-add">${icon('plus')} Add another</button>` : ''}
+    <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="button" id="hab-save">Save habits</button></div>`;
+  openModal({title: 'Your daily habits', html: html(), onMount: (el, close) => {
+    const body = $('.modal-body', el);
+    const bind = () => {
+      $$('[data-i]', body).forEach(inp => inp.oninput = () => rows[+inp.dataset.i].name = inp.value);
+      $$('[data-arch]', body).forEach(b => b.onclick = () => { const [r] = rows.splice(+b.dataset.arch, 1); if (r.id) archived.push(r); body.innerHTML = html(); bind(); });
+      $('#hab-add', body)?.addEventListener('click', () => { rows.push({name: ''}); body.innerHTML = html(); bind(); $(`#hab-${rows.length - 1}`, body).focus(); });
+      $('#hab-save', body).onclick = async () => {
+        const btn = $('#hab-save', body); btn.setAttribute('aria-busy', 'true');
+        try {
+          let order = 0;
+          for (const r of rows) {
+            const name = (r.name || '').trim(); if (!name) continue;
+            await B.upsert('habits', {...(r.id ? {id: r.id} : {}), name, active: true, sort_order: order++}, 'id');
+          }
+          for (const r of archived) await B.update('habits', r.id, {active: false});
+          close(); toast('Habits saved.'); renderRoute();
+        } catch (e) { btn.removeAttribute('aria-busy'); toast(friendlyError(e), 'error'); }
+      };
+    };
+    bind();
+  }});
+}
+
+function quickJournal() {
+  const today = isoDate();
+  const draftKey = `becoming-quick-draft:${state.session.user.id}`;
+  openModal({title: 'A quick entry', wide: true, html: `
+    <p class="muted" style="margin-bottom:14px">${esc(fmtLong(new Date()))} · saved to today’s journal page.</p>
+    <label class="sr-only" for="qj-text">Your entry</label>
+    <textarea class="textarea" id="qj-text" rows="8" autofocus style="font-family:var(--serif);font-size:20px;min-height:220px" placeholder="What’s on your mind?">${esc(localStorage.getItem(draftKey) || '')}</textarea>
+    <p class="card-sub">Drafts are kept on this device until you save.</p>
+    <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close>Close</button><button class="btn btn-primary" type="button" id="qj-save">Save entry</button></div>`,
+    onMount: (el, close) => {
+      const ta = $('#qj-text', el);
+      ta.oninput = () => { try { localStorage.setItem(draftKey, ta.value); } catch {} };
+      $('#qj-save', el).onclick = async () => {
+        const text = ta.value.trim(); if (!text) return toast('Write a few words first.');
+        const btn = $('#qj-save', el); btn.setAttribute('aria-busy', 'true');
+        try {
+          const existing = await B.one('daily_entries', {entry_date: today});
+          const pend = Outbox.pending('daily_entries').find(r => r.entry_date === today);
+          const prev = (pend?.free_entry ?? existing?.free_entry ?? '').trim();
+          const stamp = new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+          await Outbox.put('daily_entries', {entry_date: today, free_entry: (prev ? prev + '\n\n' : '') + `— ${stamp}\n${text}`}, 'user_id,entry_date');
+          localStorage.removeItem(draftKey); close(); toast('Saved to today’s page.');
+        } catch (e) { btn.removeAttribute('aria-busy'); toast(friendlyError(e) + ' Your draft is kept.', 'error'); }
+      };
+    }});
+}
+
+/* =====================================================================
+   COMING-SOON PAGES (honest placeholders — no fake interfaces)
+   ===================================================================== */
+function renderSoon(main, s) {
+  main.innerHTML = `<div class="page"><div class="page-head"><p class="eyebrow">Phase ${s.phase} · In progress</p><h1>${esc(s.label)}</h1><p>${esc(s.blurb)}</p></div>
+    <section class="card soon-card"><div class="l"><h2 style="font-size:28px">What this space will hold</h2>
+      <ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>
+      <div class="r"><p class="eyebrow">Already prepared</p><p style="font-family:var(--serif);font-size:23px;line-height:1.3;margin-top:10px">The private database tables for this section are created and secured. When this phase is built, it will connect to your account with nothing more to set up.</p>
+      <a class="btn btn-primary" href="#/dashboard" style="margin-top:22px;align-self:flex-start">${icon('back')}Back to My ${YEAR}</a></div></section></div>`;
+}
+
+/* =====================================================================
+   SEARCH
+   ===================================================================== */
+async function renderSearch(main, q, isCurrent) {
+  $('#q') && ($('#q').value = q);
+  main.innerHTML = `<div class="page"><div class="page-head"><p class="eyebrow">Search</p><h1>“${esc(q)}”</h1></div><div class="skeleton"></div></div>`;
+  const term = q.toLowerCase();
+  const [goals, books, trips, entries] = await Promise.all([B.list('goals'), B.list('books'), B.list('trips'), B.list('daily_entries', {order: 'entry_date', desc: true})]);
+  if (!isCurrent()) return;
+  const has = (...v) => v.some(x => String(x ?? '').toLowerCase().includes(term));
+  const hl = s => esc(s).replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[&<>"']/g, '')})`, 'gi'), '<mark>$1</mark>');
+  const snippet = text => { const t = String(text || ''); const i = t.toLowerCase().indexOf(term); return i < 0 ? t.slice(0, 140) : (i > 40 ? '…' : '') + t.slice(Math.max(0, i - 40), i + 100); };
+  const res = [
+    ...goals.filter(g => has(g.title, g.description, g.category, g.why)).map(g => ({type: 'Goal', icon: 'target', href: '#/goals', t: g.title, s: g.description || g.category})),
+    ...books.filter(b => has(b.title, b.author, b.genre, b.review, b.notes)).map(b => ({type: 'Book', icon: 'book', href: '#/books', t: b.title, s: b.author})),
+    ...trips.filter(t => has(t.title, t.destination, t.country, t.notes, t.companions)).map(t => ({type: 'Trip', icon: 'plane', href: '#/travel', t: t.destination || t.title, s: [t.title, t.country].filter(Boolean).join(' · ')})),
+    ...entries.map(e => ({e, text: [e.intention, e.notes, e.free_entry, ...(e.priorities || []).map(p => p.text)].filter(Boolean).join(' · ')}))
+      .filter(x => has(x.text)).map(({e, text}) => ({type: 'Journal', icon: 'pen', href: '#/journal', t: fmtLong(parseDate(e.entry_date)), s: snippet(text)})),
+  ];
+  main.innerHTML = `<div class="page"><div class="page-head"><p class="eyebrow">Search · ${res.length} result${res.length === 1 ? '' : 's'}</p><h1>“${esc(q)}”</h1></div>
+    ${res.length ? `<div class="results">${res.map(r => `<a class="result" href="${r.href}">${icon(r.icon)}<div style="min-width:0"><span class="tag" style="margin-bottom:4px">${r.type}</span><div class="t">${hl(r.t)}</div>${r.s ? `<div class="s">${hl(r.s)}</div>` : ''}</div></a>`).join('')}</div>`
+    : emptyState('Nothing found', 'Try a different word. Search looks through goals, books, trips and journal entries.', '')}</div>`;
+}
+
+/* =====================================================================
+   SETTINGS, PROFILE, BACKUP
+   ===================================================================== */
+async function renderSettings(main) {
+  const p = state.profile;
+  let focus = [...(p.focus_areas || [])];
+  main.innerHTML = `<div class="page"><div class="page-head"><p class="eyebrow">Settings</p><h1>Your journal</h1><p>Your profile, your backups and your account.</p></div>
+  <div class="settings-grid">
+    <section class="card" style="grid-column:span 8" aria-labelledby="st-prof"><h3 id="st-prof">Profile</h3><p class="muted">These shape your dashboard.</p>
+      <form id="prof-form" novalidate>
+        <div class="field"><label for="p-name">Preferred name</label><input class="input" id="p-name" value="${esc(p.preferred_name)}" maxlength="40" required></div>
+        <div class="field"><label for="p-word">Word for ${YEAR}</label><input class="input" id="p-word" value="${esc(p.word_of_year)}" maxlength="30"></div>
+        <div class="field"><label for="p-sent">The life I want to build</label><textarea class="textarea" id="p-sent" maxlength="220" rows="3">${esc(p.life_sentence)}</textarea></div>
+        <div class="field"><span class="label">Focus areas</span><div id="p-focus"></div></div>
+        <div class="field"><label for="p-cur">Currency</label><select class="select input" id="p-cur">${[...new Set([p.currency || 'USD', ...CURRENCIES])].map(c => `<option ${c === p.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <button class="btn btn-primary" type="submit">Save profile</button>
+      </form></section>
+    <section class="card" style="grid-column:span 4" aria-labelledby="st-photo"><h3 id="st-photo">Photograph</h3><p class="muted">Optional. Private to you.</p>
+      <div id="photo-slot" style="margin-bottom:18px">${await avatarHTML('avatar-xl')}</div>
+      <div class="row"><label class="btn btn-ghost" for="p-photo" tabindex="0">${icon('upload')}${p.photo_path ? 'Change' : 'Add photo'}</label><input type="file" id="p-photo" accept="image/*" class="sr-only">
+      ${p.photo_path ? `<button class="btn-text" type="button" id="p-photo-rm">Remove</button>` : ''}</div></section>
+
+    <section class="card cream" style="grid-column:span 6" aria-labelledby="st-bk"><h3 id="st-bk">Backup & restore</h3>
+      <p class="muted">Download everything you’ve written as a single file. Keep one somewhere safe each month.</p>
+      <div class="row"><button class="btn btn-primary" type="button" id="exp-btn">${icon('download')}Export backup</button>
+      <label class="btn btn-ghost" for="imp-file" tabindex="0">${icon('upload')}Import backup</label><input type="file" id="imp-file" accept="application/json,.json" class="sr-only"></div>
+      <p class="fine">Backups include all your entries. Photos stay safely in your storage; the backup records where each one lives.</p></section>
+    <section class="card" style="grid-column:span 6" aria-labelledby="st-acct"><h3 id="st-acct">Account</h3>
+      <p class="muted">${B.kind === 'demo' ? 'You’re exploring demo mode. Nothing here touches a real account.' : `Signed in as <strong>${esc(state.session.user.email)}</strong>`}</p>
+      <div class="row">
+        <button class="btn btn-ghost" type="button" id="replay-onb">Replay welcome</button>
+        ${B.kind === 'demo' ? `<button class="btn btn-danger" type="button" id="reset-demo">Reset demo data</button>` : ''}
+        <button class="btn btn-soft" type="button" id="so-btn">${icon('logout')}${B.kind === 'demo' ? 'Exit demo' : 'Sign out'}</button>
+      </div>
+      ${B.kind !== 'demo' && resolveConfig()?.source === 'browser' ? `<p class="fine">Connection keys are saved in this browser. <button class="btn-text" type="button" id="forget-cfg">Forget them</button></p>` : ''}
+      <p class="fine">Version ${APP_VERSION}</p></section>
+  </div></div>`;
+
+  chipPicker($('#p-focus'), {options: FOCUS_DEFAULTS, selected: focus, onChange: v => focus = v, addLabel: 'Add a focus area'});
+  $('#prof-form').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('#p-name').value.trim(); if (!name) return toast('Please add your preferred name.', 'error');
+    const btn = $('button[type=submit]', e.target); btn.setAttribute('aria-busy', 'true'); SaveStatus.set('saving');
+    try {
+      state.profile = await B.upsert('profiles', {preferred_name: name, word_of_year: $('#p-word').value.trim(), life_sentence: $('#p-sent').value.trim(), focus_areas: focus, currency: $('#p-cur').value}, 'user_id');
+      SaveStatus.set('saved'); toast('Profile saved.');
+      $('.me-name').textContent = state.profile.preferred_name; $('.me-word').textContent = state.profile.word_of_year || '';
+    } catch (err) { SaveStatus.set('error'); toast(friendlyError(err), 'error'); }
+    finally { btn.removeAttribute('aria-busy'); }
+  };
+  $$('label[for]', main).forEach(l => l.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && $('#' + l.htmlFor)?.type === 'file') { ev.preventDefault(); $('#' + l.htmlFor).click(); } }));
+  $('#p-photo').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (!file.type.startsWith('image/')) return toast('Please choose an image file.', 'error');
+    toast('Uploading your photo…');
+    try {
+      const old = state.profile.photo_path;
+      const path = await B.upload(file, 'profile');
+      state.profile = await B.upsert('profiles', {photo_path: path}, 'user_id');
+      if (old) B.removeMedia(old).catch(() => {});
+      toast('Photo updated.'); renderShellAvatar(); renderSettings(main);
+    } catch (err) { toast(friendlyError(err), 'error', 6000); }
+  };
+  $('#p-photo-rm')?.addEventListener('click', async () => {
+    if (!(await confirmDialog({title: 'Remove your photo?', message: 'The photo will be deleted from your journal.', confirmLabel: 'Remove photo'}))) return;
+    try { const old = state.profile.photo_path; state.profile = await B.upsert('profiles', {photo_path: null}, 'user_id'); await B.removeMedia(old).catch(() => {}); renderShellAvatar(); renderSettings(main); toast('Photo removed.'); }
+    catch (err) { toast(friendlyError(err), 'error'); }
+  });
+  $('#exp-btn').onclick = exportBackup;
+  $('#imp-file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+  $('#so-btn').onclick = signOut;
+  $('#replay-onb').onclick = async () => {
+    if (!(await confirmDialog({title: 'Replay the welcome?', message: 'You’ll walk through the welcome questions again, with your current answers filled in. Nothing is deleted.', confirmLabel: 'Replay welcome', danger: false}))) return;
+    state.profile = await B.upsert('profiles', {onboarded: false}, 'user_id'); renderOnboarding();
+  };
+  $('#reset-demo')?.addEventListener('click', async () => {
+    if (!(await confirmDialog({title: 'Reset demo data?', message: 'All demo changes in this browser will be replaced with fresh sample data.', confirmLabel: 'Reset demo'}))) return;
+    B.reset(); location.hash = ''; location.reload();
+  });
+  $('#forget-cfg')?.addEventListener('click', async () => {
+    if (!(await confirmDialog({title: 'Forget connection keys?', message: 'You’ll be signed out and asked for your Supabase URL and key again on this browser.', confirmLabel: 'Forget keys'}))) return;
+    localStorage.removeItem('becoming-config'); await B.auth.signOut(); location.reload();
+  });
+}
+function renderShellAvatar() { avatarHTML().then(h => { const el = $('#side-avatar'); if (el) el.innerHTML = h; }); }
+
+async function exportBackup() {
+  const btn = $('#exp-btn'); btn?.setAttribute('aria-busy', 'true');
+  try {
+    flushDebounced(); await Outbox.flush();
+    const tables = {}; let count = 0;
+    for (const t of TABLES) { tables[t] = await B.list(t); count += tables[t].length; }
+    const out = {app: 'becoming-journal', year: YEAR, version: 1, app_version: APP_VERSION, exported_at: new Date().toISOString(), source: B.kind, tables};
+    download(`becoming-journal-backup-${isoDate()}.json`, JSON.stringify(out, null, 2));
+    toast(`Backup downloaded · ${count} record${count === 1 ? '' : 's'}.`);
+  } catch (e) { toast('Export failed: ' + friendlyError(e), 'error', 6000); }
+  finally { btn?.removeAttribute('aria-busy'); }
+}
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return toast('That file isn’t a valid backup.', 'error'); }
+  if (data?.app !== 'becoming-journal' || !data.tables) return toast('That file isn’t a Becoming Journal backup.', 'error');
+  const total = Object.values(data.tables).reduce((a, r) => a + (Array.isArray(r) ? r.length : 0), 0);
+  if (!(await confirmDialog({title: 'Restore this backup?', message: `This will add or update ${total} record${total === 1 ? '' : 's'} from ${fmtShort(String(data.exported_at || '').slice(0, 10)) || 'your backup'}. Matching entries are overwritten with the backup’s version; nothing else is deleted.`, confirmLabel: 'Restore backup', danger: false}))) return;
+  toast('Restoring your backup…');
+  let done = 0;
+  try {
+    for (const t of TABLES) {
+      const rows = data.tables[t]; if (!Array.isArray(rows) || !rows.length) continue;
+      const natural = NATURAL_KEYS[t];
+      const clean = rows.map(r => { const x = {...r}; delete x.user_id; delete x.created_at; delete x.updated_at; if (natural && t !== 'profiles') delete x.id; return x; });
+      await B.upsertMany(t, clean, natural || 'id');
+      done += rows.length;
+    }
+    state.profile = await B.one('profiles') || state.profile;
+    toast(`Restored ${done} record${done === 1 ? '' : 's'}.`); renderShell();
+  } catch (e) { toast(`Restore stopped after ${done} records: ${friendlyError(e)}`, 'error', 8000); }
+}
+
+boot();
+</script>
+</body>
+</html>
